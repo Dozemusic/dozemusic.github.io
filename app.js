@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.13.0";
+  const VERSION = "6.14.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -1882,10 +1882,65 @@
     const xp = !ORB.on && XFEED[k.xfeed | 0];
     ["L", "R"].forEach(ch => { const n = K.xf[ch];
       set(n.dg.gain, xp ? Math.pow(10, xp.hi / 20) : 1); set(n.cg.gain, xp ? Math.pow(10, xp.lo / 20) : 0); set(n.dh.gain, xp ? -xp.hi : 0); });
-    if (k.level) { K.level.threshold.value = -28; K.level.ratio.value = 3; K.level.knee.value = 12; K.level.attack.value = .01; K.level.release.value = .3; set(K.makeup.gain, Math.pow(10, 6 / 20)); }
+    // Volume nivelé : titre mesuré (ITU-R BS.1770) → un seul gain fixe vers −14 LUFS, sans écraser les nuances ;
+    // tant que la mesure n'est pas prête, nivellement dynamique (compresseur doux) comme avant.
+    const L = k.level && loudOf(current());
+    if (L) { K.level.threshold.value = 0; K.level.ratio.value = 1; set(K.makeup.gain, Math.pow(10, L.gain / 20)); }
+    else if (k.level) { K.level.threshold.value = -28; K.level.ratio.value = 3; K.level.knee.value = 12; K.level.attack.value = .01; K.level.release.value = .3; set(K.makeup.gain, Math.pow(10, 6 / 20)); }
     else { K.level.threshold.value = 0; K.level.ratio.value = 1; set(K.makeup.gain, 1); }
   }
-  function applyAutoEq(t) { applyEq(); if (FX.enabled && FX.preset === "auto") later(t, () => ensureAnalysis(t), anaCache[t && t.id] ? 0 : 8000); }
+  function applyAutoEq(t) { applyEq(); if (FX.enabled && FX.preset === "auto") later(t, () => ensureAnalysis(t), anaCache[t && t.id] ? 0 : 8000);
+    if (FX.enabled && FX.k.level) later(t, () => ensureLoudness(t), loud[t && t.id] ? 0 : 3000); }
+
+  // ----- Sonie intégrée selon ITU-R BS.1770-5 / EBU R 128 -----
+  // Pondération K (étagère haute +4 dB vers 1,7 kHz puis passe-haut ~38 Hz), blocs de 400 ms tous les 100 ms,
+  // porte absolue −70 LUFS puis porte relative −10 LU. Calcul sur le décodage mono 16 kHz déjà utilisé par l'IA :
+  // +3,01 dB pour retrouver la sonie stéréo d'un mixage centré (L = R).
+  const loud = store.get("loud", {});                 // { idTitre: [LUFS, crête dBFS] }
+  const loudPending = new Set();
+  function kBiquads(fs) {
+    let K = Math.tan(Math.PI * 1681.974450955533 / fs), Q = .7071752369554196, Vh = Math.pow(10, 3.999843853973347 / 20), Vb = Math.pow(Vh, .4996667741545416), a0 = 1 + K / Q + K * K;
+    const sh = [(Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0];
+    K = Math.tan(Math.PI * 38.13547087602444 / fs); Q = .5003270373238773; a0 = 1 + K / Q + K * K;
+    return [sh, [1, -2, 1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0]];
+  }
+  function measureLoudness(ab) {
+    const fs = ab.sampleRate, x = ab.getChannelData(0), n = x.length; if (n < fs * 3) return null;
+    const y = new Float32Array(n); let pk = 0;
+    for (let i = 0; i < n; i++) { const v = Math.abs(x[i]); if (v > pk) pk = v; }
+    let src = x;
+    for (const [b0, b1, b2, a1, a2] of kBiquads(fs)) {
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = 0; i < n; i++) { const v = src[i], o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; }
+      src = y;
+    }
+    const hop = Math.round(fs * .1), blk = hop * 4, sq = [];
+    let acc = 0; const pre = new Float64Array(Math.floor(n / hop) + 1);
+    for (let i = 0, h = 0; i < n; i++) { acc += y[i] * y[i]; if ((i + 1) % hop === 0) pre[++h] = acc; }
+    for (let h = 4; h < pre.length; h++) sq.push((pre[h] - pre[h - 4]) / blk);
+    const lk = z => -.691 + 10 * Math.log10(z);
+    const g1 = sq.filter(z => z > 0 && lk(z) > -70); if (!g1.length) return null;
+    const rel = lk(g1.reduce((a, b) => a + b, 0) / g1.length) - 10;
+    const g2 = g1.filter(z => lk(z) > rel); if (!g2.length) return null;
+    return [Math.round((lk(g2.reduce((a, b) => a + b, 0) / g2.length) + 3.01) * 10) / 10, Math.round(20 * Math.log10(pk || 1e-6) * 10) / 10];
+  }
+  async function ensureLoudness(t) {
+    if (!t || loud[t.id] || loudPending.has(t.id) || !t.audio_url || ["soundcloud", "youtube"].includes(t.source)) return;
+    loudPending.add(t.id);
+    try {
+      const ab = await decodeTrack(playable(t.audio_url)), m = ab && measureLoudness(ab);
+      if (m) { loud[t.id] = m; const ks = Object.keys(loud); if (ks.length > 400) delete loud[ks[0]]; store.set("loud", loud); }
+    } catch (e) { console.warn("sonie", e); }
+    loudPending.delete(t.id);
+    if (current() && current().id === t.id) { applyEq(); paintAi(); }
+  }
+  // Gain vers −14 LUFS : on baisse sans limite raisonnable (−12 dB), on ne remonte que tant que la crête reste sous −1 dBFS (+6 dB max).
+  const sdb = v => (v < 0 ? "−" : v > 0 ? "+" : "") + String(Math.abs(v)).replace(".", ",");
+  function loudOf(t) {
+    const m = t && loud[t.id]; if (!m) return null;
+    const want = -14 - m[0], gain = Math.max(-12, Math.min(want, 6, -1 - m[1]));
+    return { lufs: m[0], peak: m[1], gain: Math.round(gain * 10) / 10 };
+  }
   // Lance un calcul lourd seulement quand la chanson joue déjà depuis un moment, et si elle est toujours en cours
   function later(t, fn, ms) { if (!t) return; setTimeout(() => { const c = current(); if (c && c.id === t.id) (window.requestIdleCallback || setTimeout)(() => fn()); }, ms); }
   function setOutVolume(v) { if (FX.gain) FX.gain.gain.setTargetAtTime(Math.max(0, v), FX.ctx.currentTime, .1); else audio.volume = Math.max(0, Math.min(1, v * (+$("vol").value))); }
@@ -2044,6 +2099,8 @@
       s += `${s ? "<br>" : ""}~${a.bpm} BPM · correction tonale ${FX.tonal ? (tips ? `<b>${tips} dB</b>` : "<b>aucune nécessaire</b>") : "désactivée"}`;
     } else if (a && a.v === 0) s += `${s ? "<br>" : ""}Analyse impossible pour ce titre (lecteur externe ou fichier protégé).`;
     else if (!["soundcloud", "youtube"].includes(t.source)) s += `${s ? "<br>" : ""}<button class="link" type="button" data-analyze>Analyser ce titre</button>`;
+    const L = FX.k.level && loudOf(t);
+    if (L) s += `${s ? "<br>" : ""}Volume nivelé : ${sdb(L.lufs).replace("+", "")} LUFS mesurés → <b>${sdb(L.gain)} dB</b> (cible −14 LUFS)`;
     return s;
   }
   function paintAi() { const el = $("eq-ai-txt"); if (el) el.innerHTML = aiText(current()); }
@@ -2120,7 +2177,7 @@
           .map(([key, n, mn, mx, u, hint]) => `<label class="knob"><span><b>${n}</b><small>${hint}</small></span><input type="range" min="${mn}" max="${mx}" step="1" value="${k[key]}" data-knob="${key}" ${on ? "" : "disabled"}><output>${k[key]} ${u}</output></label>`).join("")}
         <div class="set-row col"><span><b>🎧 Confort casque</b><small>Chaque oreille entend un peu l'autre côté, comme devant des enceintes : moins de fatigue sur les longues écoutes, son moins « collé dans la tête ».</small></span>
           <div class="chips">${["Aucun", ...XFEED.slice(1).map(x => x.n)].map((n, i) => `<button class="chip${(k.xfeed | 0) === i ? " is-on" : ""}" type="button" data-xfeed="${i}" ${on ? "" : "disabled"}>${n}</button>`).join("")}</div></div>
-        <label class="set-row"><span><b>Volume nivelé</b><small>Tous les titres au même niveau sonore, sans écart d'une chanson à l'autre.</small></span><input type="checkbox" class="switch" data-set="level" ${k.level ? "checked" : ""} ${on ? "" : "disabled"}></label>
+        <label class="set-row"><span><b>Volume nivelé</b><small>Chaque titre est mesuré et ramené à −14 LUFS (norme ITU-R BS.1770, la référence de Spotify) : même volume d'une chanson à l'autre, sans écraser les nuances.${(() => { const L = loudOf(current()); return L && k.level ? ` <b>Ce titre : ${sdb(L.lufs).replace("+", "")} LUFS → ${sdb(L.gain)} dB.</b>` : ""; })()}</small></span><input type="checkbox" class="switch" data-set="level" ${k.level ? "checked" : ""} ${on ? "" : "disabled"}></label>
       </div>
       <details class="eq-fine"><summary>Réglage fin des 10 bandes</summary><div class="eq-bands">${BANDS.map(([f, , n], i) => `<label class="band"><span class="db">${g[i] > 0 ? "+" : ""}${g[i]} dB</span><input type="range" min="-12" max="12" step=".5" value="${g[i]}" data-band="${i}" aria-label="${n}" ${on ? "" : "disabled"}><span class="hz">${f >= 1000 ? f / 1000 + " k" : f} Hz</span><small>${n}</small></label>`).join("")}</div></details>
       <button class="btn" type="button" data-eq-reset ${on ? "" : "disabled"}>Tout remettre à zéro</button>`;
@@ -2327,7 +2384,7 @@
     const s2 = e.target.closest("[data-set]"); if (!s2) return;
     if (s2.dataset.set === "fx") { FX.enabled = s2.checked; store.set("fx", FX.enabled); FX.bypass = false; if (FX.enabled) { fxGraph(); fxResume(); applyAutoEq(current()); } else fxTeardown(); }
     if (s2.dataset.set === "tonal") { FX.tonal = s2.checked; store.set("eqTonal", FX.tonal); applyEq(); paintAi(); return; }
-    if (s2.dataset.set === "level") { FX.k.level = s2.checked; saveKnobs(); applyEq(); return; }
+    if (s2.dataset.set === "level") { FX.k.level = s2.checked; saveKnobs(); applyEq(); if (FX.k.level) ensureLoudness(current()); return; }
     if (s2.dataset.set === "halo") { FX.halo = s2.checked; store.set("halo", FX.halo); }
     if (s2.dataset.set === "voice") { voiceOn = s2.checked; store.set("voice", voiceOn); }
     if (s2.dataset.set === "radio") { radioOn = s2.checked; store.set("radio", radioOn); renderQueue(); }

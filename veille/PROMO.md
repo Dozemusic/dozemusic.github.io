@@ -13,3 +13,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **Facebook (page ou profil)**
 > DOZE, c'est la plateforme gratuite et sans publicité pour écouter et publier des sons créés avec Suno et l'IA. Nouveau : chaque son a maintenant sa propre page de partage, avec sa pochette dans l'aperçu WhatsApp et Facebook. Artistes, partagez vos liens DOZE ! 👉 https://dozemusic.github.io/
+
+## 29 novembre 2026
+
+**WhatsApp (pour les artistes de ton entourage)**
+> 🎙️ Tu as des sons sur Suno ? Mets-les sur DOZE : chaque chanson a sa page avec ta pochette, prête à partager dans tes statuts. Écoutes illimitées, sans pub, gratuit partout en Afrique. 👉 https://dozemusic.github.io/
+
+**TikTok (vidéo « avant / après » du volume)**
+> Ton son est trop faible ou trop fort à côté des autres ? Sur DOZE chaque chanson est mesurée et remise au bon volume, comme sur Spotify, mais gratuit et sans pub 🎧 #suno #musiqueia #civ #afrobeat
+
+**Facebook (page DOZE ou profil)**
+> Pas d'offre gratuite chez certains géants du streaming en Afrique ? DOZE est gratuit, sans pub et sans limite de passages. Les créateurs Suno y publient leurs sons en 30 secondes. 👉 https://dozemusic.github.io/

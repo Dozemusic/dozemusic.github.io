@@ -43,7 +43,14 @@ DOZE fait déjà : passage automatique au suivant si un titre est indisponible, 
 - [ ] (P3) Dossiers de playlists — Deezer BE
 - [ ] (P3) Fondu enchaîné réglable entre titres (0 à 12 s) — Tidal US
 
+## Veille du 29 novembre 2026 (avis App Store : Spotify ZA, YouTube Music FR, Apple Music CI, Amazon Music GB, SoundCloud NG, Deezer SN)
+Plaintes : Deezer Sénégal : pas d'offre gratuite en Afrique (« pourquoi on n'a pas le mode free ? »), pub toutes les 2 chansons, prélèvements sans accès. Apple Music CI : « le son est trop faible », téléchargement d'albums impossible. Spotify Afrique du Sud : 6 passages maximum en gratuit, rappels Premium toutes les 1-2 chansons, toujours les mêmes titres (DJ X rejoue le même morceau). YouTube Music FR : l'interface bascule seule en plein écran, plantages CarPlay, playlists où l'on enregistre un mix entier au lieu d'un titre. Amazon Music GB : abonnement impossible à résilier, interface refaite où l'on ne retrouve plus rien. SoundCloud NG : connexion au compte impossible, écoute hors ligne cassée après mise à jour.
+DOZE fait déjà : gratuit partout en Afrique, sans compte, passages illimités, zéro pub, Aléatoire DOZE qui varie les artistes, volume mesuré (6.14.0).
+
+- [ ] (P2) Bouton « Plus fort » sûr pour les titres trop calmes (gain jusqu'à +6 dB avec limiteur), visible dans le lecteur — Apple Music CI « son trop faible »
+- [ ] (P2) Enregistrement dans une playlist : toujours confirmer « 1 titre » ou « la liste entière » — YouTube Music FR
+
 ## Son (voir SON.md)
-- [ ] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique
+- [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
 - [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable
 - [x] (P3) Crossfeed optionnel au casque (réduit la fatigue des mixages très stéréo) — fait en 6.4.0 (« Confort casque », préréglages bs2b)
