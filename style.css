@@ -868,3 +868,15 @@ html, body, .main, .np { overflow-x: hidden; }
 .np-queue li.q-auto:hover { background: rgba(255, 255, 255, .04); }
 .np-queue li.q-auto span { display: grid; gap: 2px; min-width: 0; font-size: 14px; }
 .np-queue li.q-auto small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+/* Corbeille (Bibliothèque) */
+.trash { margin: 28px 0 8px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; background: rgba(255, 255, 255, .03); padding: 4px 14px 12px; }
+.trash summary { cursor: pointer; list-style: none; padding: 10px 0; }
+.trash summary::-webkit-details-marker { display: none; }
+.trash summary span { display: grid; gap: 2px; }
+.trash summary small, .trash-list small { color: var(--muted); font-size: 12px; }
+.trash-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.trash-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.trash-list li span { display: grid; gap: 2px; min-width: 0; }
+.trash-list li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trash .chip-x2 { color: var(--muted); }

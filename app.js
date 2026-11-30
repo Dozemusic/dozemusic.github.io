@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.14.0";
+  const VERSION = "6.15.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -14,6 +14,9 @@
   };
   const favs = new Set(store.get("favs", []));
   let myLists = store.get("playlists", []);
+  // Corbeille : playlists supprimées et coups de cœur retirés, récupérables 30 jours (plainte Apple Music « 400 sons disparus »)
+  let trash = store.get("trash", []);                 // [{ k: "pl" | "fav", id, key?, name?, at }]
+  const TRASH_DAYS = 30;
   const offline = store.get("offline", {});
   const owned = store.get("owned", {});               // { idTitre: clé } : titres publiés depuis cet appareil
   let adminKey = store.get("admin", null);
@@ -453,7 +456,8 @@
         <div class="sec-head"><div><h2>Mes playlists</h2><p>Partage-les avec un simple lien</p></div><button class="link" type="button" data-newlist>+ Nouvelle playlist</button></div>
         ${myLists.length ? `<div class="shelf">${myLists.map(pl => `<div class="card" data-open-list="${esc(pl.id)}" role="button" tabindex="0"><div class="art playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg></div><strong>${esc(pl.name)}</strong><span class="sub">${pl.key ? "Ma playlist" : "Enregistrée"}</span></div>`).join("")}</div>`
           : `<div class="empty">Crée une playlist, puis ajoute des titres avec le menu ⋮ d'une chanson.</div>`}
-        ${h.length ? `<div class="sec-head"><div><h2>Historique</h2><p>Tes dernières écoutes</p></div></div>${rows(h.slice(0, 30), "hist")}` : ""}`;
+        ${h.length ? `<div class="sec-head"><div><h2>Historique</h2><p>Tes dernières écoutes</p></div></div>${rows(h.slice(0, 30), "hist")}` : ""}
+        ${trashHtml()}`;
     },
     playlist() {
       const pl = S.list;
@@ -684,6 +688,7 @@
     const rm = e.target.closest("[data-remove]"); if (rm) { editList(S.list.id, ids => ids.filter((_, k) => k !== +rm.dataset.remove)); return; }
     if (e.target.closest("[data-share-list]")) { shareList(S.list); return; }
     if (e.target.closest("[data-rename-list]")) { const n = prompt("Nouveau nom de la playlist", S.list.name); if (n && n.trim()) editList(S.list.id, ids => ids, n.trim().slice(0, 80)); return; }
+    if (trashAct(e)) return;
     if (e.target.closest("[data-delete-list]")) { deleteList(e.target.closest("[data-delete-list]")); return; }
     if (e.target.closest("[data-save-list]")) { myLists.push({ id: S.list.id, key: null, name: S.list.name }); store.set("playlists", myLists); toast("Playlist enregistrée dans ta bibliothèque"); render(); return; }
     const menu = e.target.closest("[data-menu]"); if (menu) { openMenu(menu, byId(menu.dataset.menu)); return; }
@@ -716,8 +721,11 @@
   // ---------- coups de cœur ----------
   function toggleFav(id) {
     const on = !favs.has(id);
-    if (on) { favs.add(id); toast("Ajouté à tes coups de cœur"); } else { favs.delete(id); toast("Retiré de tes coups de cœur"); }
+    if (on) { favs.add(id); toast("Ajouté à tes coups de cœur"); } else { favs.delete(id); toast("Retiré de tes coups de cœur (récupérable 30 jours dans la Corbeille)"); }
     store.set("favs", [...favs]);
+    trash = trash.filter(x => !(x.k === "fav" && x.id === id));
+    if (!on) { trash.unshift({ k: "fav", id, at: Date.now() }); if (trash.length > 300) trash.length = 300; }
+    store.set("trash", trash);
     if (sb && S.hasV2 && !String(id).startsWith("yt-")) sb.rpc("like_track", { p_track: id, p_device: device, p_on: on }).then(r => {
       if (r.error || typeof r.data !== "number") return;
       const t = byId(id); if (t) t.likes = r.data;
@@ -1008,11 +1016,37 @@
   }
   async function deleteList(btn) {
     if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirmer la suppression"; return; }
-    const mine = myLists.find(x => x.id === S.list.id && x.key);
-    if (mine) await sb.rpc("delete_playlist", { p_id: mine.id, p_key: mine.key });
+    const mine = myLists.find(x => x.id === S.list.id);
+    if (mine) { trash = trash.filter(x => !(x.k === "pl" && x.id === mine.id)); trash.unshift({ k: "pl", id: mine.id, key: mine.key || null, name: mine.name || S.list.name || "Playlist", at: Date.now() }); store.set("trash", trash); }
     myLists = myLists.filter(x => x.id !== S.list.id); store.set("playlists", myLists);
-    toast("Playlist supprimée"); go("bibliotheque");
+    toast("Playlist mise à la corbeille : récupérable 30 jours dans ta Bibliothèque"); go("bibliotheque");
   }
+  // ---------- corbeille ----------
+  function trashHtml() {
+    const items = trash.map((x, i) => ({ ...x, i, t: x.k === "fav" ? byId(x.id) : null })).filter(x => x.k === "pl" || x.t);
+    if (!items.length) return "";
+    const left = at => Math.max(1, TRASH_DAYS - Math.floor((Date.now() - at) / 864e5));
+    return `<details class="trash"${S.trashOpen ? " open" : ""}><summary><span><b>🗑️ Corbeille</b><small>${plural(items.length, "élément")} · récupérables ${TRASH_DAYS} jours, puis effacés</small></span></summary>
+      <ul class="trash-list">${items.map(x => `<li><span><b>${esc(x.k === "pl" ? "Playlist « " + x.name + " »" : x.t.title)}</b><small>${x.k === "pl" ? "Playlist supprimée" : "Coup de cœur retiré · " + esc(x.t.artist)} · encore ${plural(left(x.at), "jour")}</small></span>
+        <button class="chip" type="button" data-trash-restore="${x.i}">Restaurer</button><button class="chip chip-x2" type="button" data-trash-del="${x.i}" aria-label="Effacer définitivement">Effacer</button></li>`).join("")}</ul>
+      <button class="link" type="button" data-trash-empty>Vider la corbeille</button></details>`;
+  }
+  function trashErase(x) { if (x.k === "pl" && x.key && sb) sb.rpc("delete_playlist", { p_id: x.id, p_key: x.key }).then(() => {}, () => {}); }
+  function trashAct(e) {
+    const rs = e.target.closest("[data-trash-restore]"), dl = e.target.closest("[data-trash-del]"), em = e.target.closest("[data-trash-empty]");
+    if (!rs && !dl && !em) return false;
+    S.trashOpen = true;
+    if (em) { if (!confirm("Effacer définitivement tout le contenu de la corbeille ?")) return true; trash.forEach(trashErase); trash = []; store.set("trash", trash); toast("Corbeille vidée"); render(); return true; }
+    const x = trash[+(rs || dl).dataset[rs ? "trashRestore" : "trashDel"]]; if (!x) return true;
+    trash = trash.filter(y => y !== x); store.set("trash", trash);
+    if (dl) { trashErase(x); toast("Effacé définitivement"); }
+    else if (x.k === "pl") { if (!myLists.some(y => y.id === x.id)) myLists.unshift({ id: x.id, key: x.key, name: x.name }); store.set("playlists", myLists); toast("Playlist « " + x.name + " » restaurée"); }
+    else { if (!favs.has(x.id)) toggleFav(x.id); toast("Coup de cœur restauré"); }
+    render(); return true;
+  }
+  document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("trash")) S.trashOpen = e.target.open; }, true);
+  // Au démarrage : ce qui dort depuis plus de 30 jours est effacé pour de bon
+  setTimeout(() => { const lim = Date.now() - TRASH_DAYS * 864e5, old = trash.filter(x => x.at < lim); if (!old.length) return; old.forEach(trashErase); trash = trash.filter(x => x.at >= lim); store.set("trash", trash); }, 6000);
   function shareList(pl) {
     const u = new URL(location.href); u.search = "?p=" + pl.id; u.hash = "";
     openShare({ kind: "playlist", title: `la playlist « ${pl.name} »`, text: `🎧 Écoute ma playlist « ${pl.name} » sur DOZE`, url: u.toString(), cover: "icon-192.png" });

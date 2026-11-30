@@ -4,12 +4,12 @@ La musique des créateurs Suno, gratuite pour tout le monde. Les artistes publie
 
 **Appli :** https://dozemusic.github.io/ · **Studio (administrateur) :** https://dozemusic.github.io/studio/
 
-Version 6.14.0
+Version 6.15.0
 
 ## Fonctions
 - **Accueil** façon plateforme de streaming : nouveaux sons mis en exergue (badge « NOUVEAU » 7 jours, section « Nouveaux sons » en tête, son tout juste publié à la une, bandeau « X nouveaux sons depuis ta dernière visite »), titre à la une, rayons « Écoutés récemment », « Nouveautés », « Pépites à découvrir » (titres peu écoutés mis en avant à tour de rôle), « Les plus écoutées », artistes et genres.
 - **Rechercher** par titre, artiste ou genre, avec filtres par genre.
-- **Bibliothèque** sans compte : coups de cœur et historique gardés sur l'appareil.
+- **Bibliothèque** sans compte : coups de cœur et historique gardés sur l'appareil, et **Corbeille** : playlists supprimées et coups de cœur retirés récupérables 30 jours (puis effacés pour de bon).
 - **Pages d'artiste et de genre**, avec lecture et aléatoire.
 - **Lecteur** : Aléatoire DOZE (artistes alternés, sons écoutés récemment en fin de file ; « Hasard pur » au choix dans « À suivre »), répéter (liste ou titre), « écouter juste après », minuteur de sommeil, lecteur plein écran avec file d'attente, contrôles sur l'écran verrouillé.
 - **Publier** sans compte : lien Suno (`suno.com/song/…`) ou fichier MP3/WAV/M4A (15 Mo max) avec pochette.

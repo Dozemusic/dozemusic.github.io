@@ -24,3 +24,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **Facebook (page DOZE ou profil)**
 > Pas d'offre gratuite chez certains géants du streaming en Afrique ? DOZE est gratuit, sans pub et sans limite de passages. Les créateurs Suno y publient leurs sons en 30 secondes. 👉 https://dozemusic.github.io/
+
+## 30 novembre 2026
+
+**WhatsApp**
+> 😤 Marre des pubs qui coupent ta musique, même hors connexion ? Sur DOZE il n'y en a aucune. Et si tu supprimes une playlist par erreur, elle t'attend 30 jours dans la Corbeille. 🎧 https://dozemusic.github.io/
+
+**TikTok (écran enregistré : supprimer puis restaurer une playlist)**
+> POV : tu supprimes ta playlist préférée par erreur… et sur DOZE tu la récupères en un appui 😮‍💨 Gratuit, sans pub, fait pour les créateurs Suno. #suno #musique #civ #astuce
+
+**Facebook (pour les artistes)**
+> Artistes Suno : publiez vos sons sur DOZE, partagez le lien de votre chanson, et vos fans voient votre pochette directement dans WhatsApp. Gratuit, sans pub, sans compte obligatoire pour écouter. 👉 https://dozemusic.github.io/

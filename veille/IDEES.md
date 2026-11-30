@@ -7,7 +7,7 @@ Plaintes les plus fréquentes : publicités envahissantes (Audiomack, YouTube Mu
 
 DOZE a déjà : zéro pub, gratuit, mention « IA », égaliseur, hors ligne, paroles, radio d'un titre.
 
-- [ ] (P1) Corbeille : playlists et coups de cœur supprimés récupérables 30 jours — Apple Music (« 400 sons disparus »)
+- [x] (P1) Corbeille : playlists et coups de cœur supprimés récupérables 30 jours — Apple Music (« 400 sons disparus ») — fait en 6.15.0 (Corbeille dans la Bibliothèque)
 - [x] (P1) Aléatoire vraiment varié — fait en 6.5.0 (« Aléatoire DOZE », bouton « Hasard pur ») : ne pas rejouer un titre écouté dans les N derniers, mélange équilibré entre artistes — Spotify, YouTube Music
 - [ ] (P1) Vérification des téléchargements hors ligne au démarrage (titres manquants re-téléchargés, compteur clair « 34/34 disponibles ») — Audiomack, YouTube Music
 - [ ] (P1) « Tout écouter » d'un artiste (discographie en un appui, aléatoire ou dans l'ordre) bien visible sur sa page — Deezer
@@ -49,6 +49,12 @@ DOZE fait déjà : gratuit partout en Afrique, sans compte, passages illimités,
 
 - [ ] (P2) Bouton « Plus fort » sûr pour les titres trop calmes (gain jusqu'à +6 dB avec limiteur), visible dans le lecteur — Apple Music CI « son trop faible »
 - [ ] (P2) Enregistrement dans une playlist : toujours confirmer « 1 titre » ou « la liste entière » — YouTube Music FR
+
+## Veille du 30 novembre 2026 (avis App Store : Apple Music NG, Audiomack CI, SoundCloud GB, Tidal FR, YouTube Music GB ; flux Boomplay NG vide)
+Plaintes : Audiomack CI : pubs toutes les 10 minutes, même hors connexion ; albums téléchargés qui disparaissent du jour au lendemain ; pubs qui consomment les données. SoundCloud GB : publicité plein écran impossible à passer à l'ouverture puis 3 pubs audio, pubs jouées PAR-DESSUS la musique. Apple Music NG : abonnement payé via MTN Play mais appli toujours bloquée sur « essai gratuit » ; pochettes qui deviennent blanches après téléchargement ; pas de paroles. Tidal FR : titres d'une playlist devenus illisibles (changement de maison de disques), trois hausses de prix en deux ans, appli qui se ferme. YouTube Music GB : l'appli mélange un album toute seule, playlists retirées, téléchargement impossible depuis 3 semaines.
+
+- [ ] (P2) Pochettes gardées avec les titres téléchargés (copie locale de l'image, affichée hors connexion) — Apple Music NG
+- [ ] (P2) Respect strict de l'ordre d'un album ou d'une playlist quand l'aléatoire est coupé (et indicateur clair du mode) — YouTube Music GB
 
 ## Son (voir SON.md)
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
