@@ -206,6 +206,28 @@ Deno.serve(async (req) => {
     if (url) await healTrack(id, url);
     return url ? json({ url }) : json({ error: "nosound" }, 404);
   }
+  // Studio IA : publier dans DOZE une chanson générée (hébergée par DOZE dès la naissance, sans Suno).
+  // POST ?addtrack  body { url, title, artist, genre?, lyrics?, cover?, made_with?, key } : key = clé admin.
+  if (qs.get("addtrack") !== null) {
+    let body: any = null; try { body = await req.json(); } catch {}
+    const url = body && String(body.url || ""), title = body && String(body.title || "").slice(0, 120), artist = body && String(body.artist || "").slice(0, 80), key = body && String(body.key || "");
+    if (!/^https:\/\//.test(url) || !title || !artist || !/^[0-9a-f-]{36}$/i.test(key)) return json({ error: "paramètres invalides" }, 400);
+    const chk = await (await db("rpc/is_admin", { method: "POST", body: JSON.stringify({ p_key: key }) })).json().catch(() => null);
+    if (chk !== true) return json({ error: "clé administrateur invalide" }, 403);
+    let buf: Uint8Array;
+    try { const a = await fetch(url, { headers: UA }); if (!a.ok) return json({ error: `source ${a.status}` }, 502); buf = new Uint8Array(await a.arrayBuffer()); } catch (e) { return json({ error: String(e) }, 502); }
+    if (buf.length < 50_000 || buf.length > 15_000_000 || !isAudio(buf)) return json({ error: "fichier audio invalide" }, 400);
+    const id = crypto.randomUUID(), ext = isAudio(buf) && buf[0] === 0x49 ? "mp3" : "mp3", path = `audio/doze-${id}.${ext}`;
+    const up = await fetch(`${URL_DB}/storage/v1/object/songs/${path}`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "audio/mpeg", "x-upsert": "true" }, body: buf });
+    if (!up.ok) return json({ error: "stockage impossible" }, 500);
+    const audio_url = `${URL_DB}/storage/v1/object/public/songs/${path}`;
+    const row: any = { title, artist, genre: (body.genre && String(body.genre).slice(0, 40)) || null, source: "upload", audio_url,
+      cover_url: (body.cover && /^https:\/\//.test(body.cover)) ? String(body.cover) : null, lyrics: (body.lyrics && String(body.lyrics).slice(0, 8000)) || null,
+      ai: true, made_with: (body.made_with && String(body.made_with).slice(0, 40)) || "DOZE Studio IA" };
+    const ins = await fetch(`${URL_DB}/rest/v1/tracks`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(row) });
+    if (!ins.ok) return json({ error: "ajout impossible : " + (await ins.text()).slice(0, 200) }, 500);
+    const r = await ins.json(); return json({ ok: true, id: Array.isArray(r) ? r[0].id : null, audio_url });
+  }
   // Remplacer le son d'un titre par un fichier envoyé par l'administrateur (import groupé des vrais fichiers Suno).
   // POST ?setaudio  body { id, key, url } : url doit être un fichier du stockage « songs » de DOZE ; key = clé admin.
   if (qs.get("setaudio") !== null) {
