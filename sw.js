@@ -1,9 +1,10 @@
-// Version 6.16.2 : change le nom du cache à chaque version publiée.
-const CACHE = "ecrin-6.16.2";
+// Version 6.16.3 : change le nom du cache à chaque version publiée.
+const CACHE = "ecrin-6.16.3";
 const OFFLINE = "ecrin-offline-v1";   // chansons téléchargées : jamais effacées lors d'une mise à jour
 const LIBS = "ecrin-libs-v1";
 const WARM = "ecrin-warm-v1";        // fin des fichiers MP4 de Suno (leur sommaire « moov ») gardée d'avance pour démarrer vite         // bibliothèque Supabase et polices, pour démarrer sans connexion
-self.addEventListener("install", () => self.skipWaiting());
+// À l'installation d'une nouvelle version, la page d'accueil est gardée d'avance : l'ouverture suivante est immédiate.
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add(new Request("./", { cache: "no-store" }))).catch(() => {})); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![CACHE, OFFLINE, LIBS, WARM].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -64,6 +65,19 @@ self.addEventListener("fetch", e => {
   // Page de partage d'un titre (t/<id>.html) : l'appli installée ouvre directement le titre, même hors connexion.
   const tp = e.request.mode === "navigate" && url.pathname.match(/\/t\/([0-9a-f-]{36})\.html$/);
   if (tp) { e.respondWith(Response.redirect(new URL("../?t=" + tp[1], url).href, 302)); return; }
+  // Ouverture de l'appli : la page gardée sur le téléphone s'affiche tout de suite (plus de page blanche en 3G/4G),
+  // et la version en ligne est rapatriée en arrière-plan ; l'appli se met ensuite à jour seule (contrôle de version).
+  if (e.request.mode === "navigate") {
+    const net = fetch(e.request, { cache: "no-store" }).then(r => { if (r.ok) { const copy = r.clone(); return caches.open(CACHE).then(c => c.put("./", copy)).then(() => r, () => r); } return r; });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith((async () => {
+      const local = (await caches.match("./", { ignoreSearch: true })) || (await caches.match(e.request, { ignoreSearch: true }));
+      if (local && !url.searchParams.has("doze-fresh")) return local;   // doze-fresh : mise à jour demandée
+      if (local) { try { return await Promise.race([net, new Promise((_, ko) => setTimeout(ko, 8000))]); } catch { return local; } }
+      try { return await net; } catch { return Response.error(); }
+    })());
+    return;
+  }
   // Le reste (page, config, tendances) : réseau d'abord, mais si le réseau traîne plus de 3 s, la copie locale prend le relais.
   e.respondWith((async () => {
     const net = fetch(e.request, { cache: "no-store" }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; });

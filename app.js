@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.2";
+  const VERSION = "6.16.3";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -3323,6 +3323,19 @@
       if (FX.ctx && !corsOk(alt)) fxTeardown();
       audio.src = alt; fxResume(); audio.play().catch(() => {}); return;
     }
+    // Dernier recours : le robot DOZE (Supabase) copie le son dans le stockage DOZE et répare le titre pour tout le monde
+    if (sid && cfg.supabaseUrl && !(S.copyTried ||= {})[sid]) {
+      S.copyTried[sid] = 1; toast("Récupération du son de ce titre…");
+      fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?copy=${sid}`, { method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey } })
+        .then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+          const c = current();
+          if (j && typeof j.url === "string" && /\/storage\/v1\/object\/public\/songs\//.test(j.url) && c && sunoIdOf(c) === sid) {
+            c.audio_url = j.url; const o = byId(c.id); if (o) o.audio_url = j.url;
+            audio.src = j.url; fxResume(); audio.play().catch(() => {}); toast("Son récupéré ✓");
+          } else if (c && sunoIdOf(c) === sid) { toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900); }
+        });
+      return;
+    }
     if (audio.src) { toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900); }
   });
   audio.addEventListener("playing", () => {
@@ -3658,15 +3671,18 @@
   // ---------- mise à jour automatique de l'appli ----------
   // Une appli installée peut garder l'ancienne version en mémoire. On vérifie la version publiée ; si elle a changé,
   // on recharge tout de suite quand rien ne joue, sinon on propose de mettre à jour d'un appui.
+  // Rechargement qui passe par le réseau (le service worker sert sinon la page gardée sur le téléphone)
+  function freshReload() { const u = new URL(location.href); u.searchParams.set("doze-fresh", Date.now()); location.replace(u.href); }
+  { const u = new URL(location.href); if (u.searchParams.has("doze-fresh")) { u.searchParams.delete("doze-fresh"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); } }
   async function checkUpdate() {
     try {
       const r = await fetch("./index.html?u=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
       const m = /app\.js\?v=([0-9.]+)/.exec(await r.text()); if (!m || m[1] === VERSION) return;
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {});
       const tried = store.get("updTried", {});
-      if (audio.paused && !(tried.v === m[1] && Date.now() - tried.at < 15 * 60000)) { store.set("updTried", { v: m[1], at: Date.now() }); setTimeout(() => location.reload(), 800); return; }
+      if (audio.paused && !(tried.v === m[1] && Date.now() - tried.at < 15 * 60000)) { store.set("updTried", { v: m[1], at: Date.now() }); setTimeout(freshReload, 800); return; }
       let b = $("upd-banner");
-      if (!b) { b = document.createElement("button"); b.id = "upd-banner"; b.type = "button"; b.className = "upd-banner"; b.onclick = () => { store.set("updTried", { v: m[1], at: Date.now() }); location.reload(); }; document.body.appendChild(b); }
+      if (!b) { b = document.createElement("button"); b.id = "upd-banner"; b.type = "button"; b.className = "upd-banner"; b.onclick = () => { store.set("updTried", { v: m[1], at: Date.now() }); freshReload(); }; document.body.appendChild(b); }
       b.textContent = `✨ Nouvelle version ${m[1]} disponible · Mettre à jour`;
     } catch {}
   }

@@ -2,6 +2,8 @@
 // Chaque matin (programmé par la mise à jour 10), il passe sur les profils Suno que les artistes ont choisi de suivre
 // et ajoute à DOZE leurs nouvelles chansons PUBLIQUES qui n'y sont pas encore. Il ne touche jamais aux chansons existantes.
 // Appel : POST /functions/v1/suno-sync            → tous les profils suivis
+//         POST /functions/v1/suno-sync?migrate=1   → copie dans le stockage DOZE 8 titres encore lus chez Suno (à relancer)
+//         POST /functions/v1/suno-sync?probe=<idSuno> → diagnostic des adresses audio de Suno
 //         POST /functions/v1/suno-sync?follow=<id> → un seul profil (bouton « Mettre à jour maintenant »)
 //         POST /functions/v1/suno-sync?copy=<idSuno> → copie le son public d'une chanson dans le stockage DOZE
 //              (publication manuelle d'un lien Suno quand la vidéo MP4 n'existe pas) ; renvoie { url }
@@ -109,25 +111,57 @@ async function playable(id: string): Promise<boolean> {
   catch { return false; }
 }
 
-// Copie le fichier audio .m4a donné par Suno dans le stockage public « songs » (15 Mo max, comme les envois).
-async function copyAudio(id: string, media: string | null): Promise<string | null> {
-  if (!media || !/^https:\/\/[a-z0-9.-]+\/(?:1\/)?clip\/[0-9a-f-]{36}\.m4a$/i.test(media) && !/^https:\/\/[a-z0-9-]+\.cloudfront\.net\//.test(media)) return null;
+// Toutes les adresses audio candidates d'une chanson : celles trouvées dans la page Suno (même signées), le .m4a
+// CloudFront, puis les anciens fichiers cdn1. Suno a fermé cdn1 fin novembre 2026 (403).
+function urlsIn(o: any, out: string[] = [], depth = 0): string[] {
+  if (!o || depth > 6) return out;
+  if (typeof o === "string") { if (/^https:\/\/\S+\.(m4a|mp3|mp4|aac|wav|ogg)(\?\S*)?$/i.test(o) && !out.includes(o)) out.push(o); return out; }
+  if (Array.isArray(o)) { for (const x of o) urlsIn(x, out, depth + 1); return out; }
+  if (typeof o === "object") for (const k of Object.keys(o)) urlsIn(o[k], out, depth + 1);
+  return out;
+}
+function candidates(id: string, s: any): string[] {
+  const list = [...(s && s.urls ? s.urls : []), ...(s && s.media ? [s.media] : []),
+    `https://d2lwuy8qc234o3.cloudfront.net/1/clip/${id}.m4a`, `https://cdn1.suno.ai/${id}.mp3`, `https://cdn1.suno.ai/${id}.mp4`];
+  return [...new Set(list)].filter((u) => !/\.mp4(\?|$)/i.test(u) || u.includes(id));
+}
+async function songInfo(id: string): Promise<any | null> {
   try {
-    const a = await fetch(media, { headers: UA });
-    if (!a.ok) { await a.body?.cancel(); return null; }
-    const buf = new Uint8Array(await a.arrayBuffer());
-    if (buf.length < 50_000 || buf.length > 15_000_000) return null;
-    const path = `audio/suno-${id}.m4a`;
-    const up = await fetch(`${URL_DB}/storage/v1/object/songs/${path}`, { method: "POST",
-      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "audio/mp4", "x-upsert": "true" }, body: buf });
-    if (!up.ok) return null;
-    return `${URL_DB}/storage/v1/object/public/songs/${path}`;
+    const page = await fetch(`https://suno.com/song/${id}`, { headers: UA });
+    if (!page.ok) { await page.body?.cancel(); return null; }
+    const html = await page.text(), s = parseSongs(html).songs.find((x: any) => x.id === id);
+    if (!s) return null;
+    const text = flightText(html) || html, k = text.indexOf(`"id":"${id}"`);
+    s.urls = k >= 0 ? urlsIn(objectAround(text, k)) : [];
+    return s;
   } catch { return null; }
 }
-// Adresse audio lisible par DOZE : la vidéo MP4 publique si elle existe, sinon la copie du .m4a.
+// Copie le son dans le stockage public « songs » (15 Mo max, comme les envois) ; renvoie l'adresse publique.
+async function copyAudio(id: string, s: any): Promise<string | null> {
+  for (const u of candidates(id, s)) {
+    try {
+      const a = await fetch(u, { headers: UA });
+      if (!a.ok) { await a.body?.cancel(); continue; }
+      const buf = new Uint8Array(await a.arrayBuffer());
+      if (buf.length < 50_000 || buf.length > 15_000_000) continue;
+      const ext = /\.mp3(\?|$)/i.test(u) ? "mp3" : "m4a", type = ext === "mp3" ? "audio/mpeg" : "audio/mp4";
+      const path = `audio/suno-${id}.${ext}`;
+      const up = await fetch(`${URL_DB}/storage/v1/object/songs/${path}`, { method: "POST",
+        headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": type, "x-upsert": "true" }, body: buf });
+      if (!up.ok) { await up.body?.cancel(); continue; }
+      return `${URL_DB}/storage/v1/object/public/songs/${path}`;
+    } catch { /* adresse suivante */ }
+  }
+  return null;
+}
+// Adresse audio lisible par DOZE : la vidéo MP4 publique si elle existe encore, sinon une copie dans le stockage DOZE.
 async function audioFor(s: any): Promise<string | null> {
   if (await playable(s.id)) return `https://cdn1.suno.ai/${s.id}.mp4`;
-  return await copyAudio(s.id, s.media);
+  return await copyAudio(s.id, (await songInfo(s.id)) || s);
+}
+// Titre déjà sur DOZE : on remplace son adresse Suno par la copie (la contrainte audio_origin accepte le stockage).
+async function healTrack(id: string, url: string) {
+  await db(`tracks?suno_id=eq.${id}&audio_url=like.https://cdn1.suno.ai/*`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ audio_url: url }) });
 }
 
 async function syncOne(f: any) {
@@ -155,17 +189,32 @@ async function syncOne(f: any) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  const copy = new URL(req.url).searchParams.get("copy");
+  const qs = new URL(req.url).searchParams, copy = qs.get("copy");
   if (copy) {
     if (!/^[0-9a-f-]{36}$/i.test(copy)) return json({ error: "Identifiant invalide." }, 400);
     const id = copy.toLowerCase();
     if (await playable(id)) return json({ url: `https://cdn1.suno.ai/${id}.mp4` });
-    const page = await fetch(`https://suno.com/song/${id}`, { headers: UA });
-    if (!page.ok) return json({ error: `Suno a répondu ${page.status}` }, 502);
-    const s = parseSongs(await page.text()).songs.find((x: any) => x.id === id);
+    const s = await songInfo(id);
     if (!s || !s.isPublic) return json({ error: "private" }, 404);
-    const url = await copyAudio(id, s.media);
+    const url = await copyAudio(id, s);
+    if (url) await healTrack(id, url);
     return url ? json({ url }) : json({ error: "nosound" }, 404);
+  }
+  // Diagnostic : ?probe=<idSuno> → ce que répond chaque adresse audio, vue depuis le serveur Supabase
+  const probe = qs.get("probe");
+  if (probe && /^[0-9a-f-]{36}$/i.test(probe)) {
+    const id = probe.toLowerCase(), s = await songInfo(id), out: any[] = [];
+    for (const u of candidates(id, s)) { try { const r = await fetch(u, { headers: { ...UA, Range: "bytes=0-1" } }); await r.body?.cancel(); out.push({ url: u.replace(/\?.*/, "?…"), status: r.status, type: r.headers.get("content-type") }); } catch (e) { out.push({ url: u, error: String(e) }); } }
+    return json({ page: !!s, public: s ? s.isPublic : null, found: s ? s.urls.length : 0, tests: out });
+  }
+  // Mise à l'abri du catalogue : ?migrate=1 copie dans le stockage DOZE les titres encore lus chez Suno (8 par appel)
+  if (qs.get("migrate")) {
+    const rows = await (await db("tracks?select=id,suno_id,title&source=eq.suno&audio_url=like.https://cdn1.suno.ai/*&suno_id=not.is.null&order=created_at.desc&limit=8")).json();
+    if (!Array.isArray(rows)) return json({ error: "lecture des titres impossible" }, 500);
+    const done: string[] = [], failed: string[] = [];
+    for (const r of rows) { const url = await copyAudio(r.suno_id, await songInfo(r.suno_id)); if (url) { await healTrack(r.suno_id, url); done.push(r.title); } else failed.push(r.title); }
+    const left = await db("tracks?select=id&source=eq.suno&audio_url=like.https://cdn1.suno.ai/*", { headers: { Prefer: "count=exact", Range: "0-0" } });
+    return json({ copied: done, failed, remaining: Number((left.headers.get("content-range") || "/0").split("/")[1]) || 0 });
   }
   const only = new URL(req.url).searchParams.get("follow");
   const q = only && /^[0-9a-f-]{36}$/i.test(only) ? `suno_follows?select=*&active=eq.true&id=eq.${only}` : "suno_follows?select=*&active=eq.true";
