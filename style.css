@@ -886,3 +886,8 @@ html, body, .main, .np { overflow-x: hidden; }
 /* Contrôle des téléchargements */
 .off-ok { color: #9BE3C6; font-weight: 600; }
 .off-warn { color: var(--gold); font-weight: 600; }
+
+/* Titre lu par le lecteur officiel de Suno : une seule barre de lecture (celle de Suno, dans la pochette). */
+.np-suno .np-progress, .np-suno [data-act="play"], .np-suno #np-output, .np-suno #np-eq, .np-suno #np-orb, .np-suno #np-dl { display: none; }
+.np-suno .np-controls { gap: 22px; }
+.np-suno .np-tools { justify-content: center; }

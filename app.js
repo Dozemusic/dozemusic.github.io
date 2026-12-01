@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.6";
+  const VERSION = "6.16.7";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2989,6 +2989,8 @@
     $("np-cover").src = coverOf(t); $("np-cover").dataset.fb = t.id; delete $("np-cover").dataset.failed;
     tintFrom(t); $("np-quality").textContent = qualityLabel(t); applyAutoEq(t);
     document.querySelector(".np-art").classList.toggle("is-ext", audio.isExternal);
+    // Titre lu par le lecteur Suno : on efface les commandes DOZE qui ne servent à rien dessus (une seule barre de lecture).
+    $("np").classList.toggle("np-suno", audio.isExternal && t.source === "suno");
     if (audio.isExternal && autoplay) { openNP(); toast(t.source === "youtube" ? "Lecture avec le lecteur YouTube. Touche ▶ sur la vidéo si elle ne démarre pas." : t.source === "suno" ? "Lecture avec le lecteur officiel de Suno : touche ▶ dans le lecteur." : "Lecture avec le lecteur SoundCloud. Touche ▶ s'il ne démarre pas."); }
     loadLyr(t); syncDl(); loadWave(t);
     $("np-title").textContent = t.title; $("np-artist").textContent = t.artist;
@@ -3342,7 +3344,7 @@
     // Suno refuse la lecture directe : on passe à son lecteur officiel intégré (et les titres suivants y vont directement)
     if (sid && !audio.isExternal) {
       store.set("sunoEmbed", Date.now()); if (FX.ctx) fxTeardown();
-      audio.src = "https://suno.com/embed/" + sid; document.querySelector(".np-art").classList.add("is-ext"); openNP();
+      audio.src = "https://suno.com/embed/" + sid; document.querySelector(".np-art").classList.add("is-ext"); $("np").classList.add("np-suno"); openNP();
       toast("Lecture avec le lecteur officiel de Suno : touche ▶ dans le lecteur."); return;
     }
     // Dernier recours : le robot DOZE (Supabase) copie le son dans le stockage DOZE et répare le titre pour tout le monde

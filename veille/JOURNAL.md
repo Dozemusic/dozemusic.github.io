@@ -53,3 +53,4 @@
 | 2026-12-01 | Charles : « pas de son » après la copie | Analyse : le .m4a de Suno est chiffré, copies illisibles. Annulation (60 adresses remises, 60 copies effacées) ; contrôle de l'en-tête audio avant tout stockage (robot et appli) ; arrêt après 3 titres illisibles d'affilée | 6.16.4 |
 | 2026-12-01 | Charles : « trouve une solution » | Lecteur officiel de Suno intégré (page embed) quand la lecture directe est refusée ; les titres suivants y vont directement ; déchiffrement exclu | 6.16.5 |
 | 2026-12-01 | Charles : « on voit deux lecteurs » | Lecteur Suno caché hors du plein écran (le son continue) : plus de vignette flottante | 6.16.6 |
+| 2026-12-01 | Capture de Charles : lecteur Suno + commandes DOZE empilés dans le plein écran | Pour un titre lu par Suno, les commandes DOZE inutiles (barre, lecture, égaliseur, Orbite) sont masquées : une seule barre de lecture. Le son joue pour tous les visiteurs | 6.16.7 |
