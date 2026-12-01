@@ -54,3 +54,4 @@
 | 2026-12-01 | Charles : « trouve une solution » | Lecteur officiel de Suno intégré (page embed) quand la lecture directe est refusée ; les titres suivants y vont directement ; déchiffrement exclu | 6.16.5 |
 | 2026-12-01 | Charles : « on voit deux lecteurs » | Lecteur Suno caché hors du plein écran (le son continue) : plus de vignette flottante | 6.16.6 |
 | 2026-12-01 | Capture de Charles : lecteur Suno + commandes DOZE empilés dans le plein écran | Pour un titre lu par Suno, les commandes DOZE inutiles (barre, lecture, égaliseur, Orbite) sont masquées : une seule barre de lecture. Le son joue pour tous les visiteurs | 6.16.7 |
+| 2026-12-01 | Charles : « rétablir DOZE » | Import groupé des vrais fichiers Suno (Mon compte › admin) : reconnaissance par le nom, envoi dans le stockage DOZE, réparation de chaque titre (endpoint suno-sync?setaudio, clé admin). Rend l'égaliseur, Orbite et le hors ligne. Lecteur Suno unifié en attendant | 6.17.0 |

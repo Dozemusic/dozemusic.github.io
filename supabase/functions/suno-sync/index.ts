@@ -206,6 +206,18 @@ Deno.serve(async (req) => {
     if (url) await healTrack(id, url);
     return url ? json({ url }) : json({ error: "nosound" }, 404);
   }
+  // Remplacer le son d'un titre par un fichier envoyé par l'administrateur (import groupé des vrais fichiers Suno).
+  // POST ?setaudio  body { id, key, url } : url doit être un fichier du stockage « songs » de DOZE ; key = clé admin.
+  if (qs.get("setaudio") !== null) {
+    let body: any = null; try { body = await req.json(); } catch {}
+    const id = body && String(body.id || ""), url = body && String(body.url || ""), key = body && String(body.key || "");
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f-]{36}$/i.test(key)) return json({ error: "paramètres invalides" }, 400);
+    if (!url.startsWith(`${URL_DB}/storage/v1/object/public/songs/`)) return json({ error: "adresse de fichier non autorisée" }, 400);
+    const chk = await (await db("rpc/is_admin", { method: "POST", body: JSON.stringify({ p_key: key }) })).json().catch(() => null);
+    if (chk !== true) return json({ error: "clé administrateur invalide" }, 403);
+    const up = await db(`tracks?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ audio_url: url }) });
+    return up.ok ? json({ ok: true }) : json({ error: "mise à jour impossible" }, 500);
+  }
   // Annulation : ?revert=1 remet l'adresse Suno d'origine aux titres copiés par erreur (fichiers chiffrés) et efface ces copies
   if (qs.get("revert")) {
     const rows = await (await db("tracks?select=id,suno_id,audio_url&audio_url=like.*/songs/audio/suno-*")).json();

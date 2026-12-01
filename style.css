@@ -891,3 +891,21 @@ html, body, .main, .np { overflow-x: hidden; }
 .np-suno .np-progress, .np-suno [data-act="play"], .np-suno #np-output, .np-suno #np-eq, .np-suno #np-orb, .np-suno #np-dl { display: none; }
 .np-suno .np-controls { gap: 22px; }
 .np-suno .np-tools { justify-content: center; }
+
+/* Import groupé des fichiers Suno (admin) */
+.acc-admin { border: 1px solid rgba(218, 154, 104, .5); background: linear-gradient(135deg, rgba(218, 154, 104, .15), transparent); }
+.import-ov { position: fixed; inset: 0; z-index: 90; background: rgba(5, 7, 12, .72); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
+.import-box { background: var(--bg, #14161f); border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 18px; width: min(560px, 100%); max-height: 88vh; overflow: auto; padding: 20px; position: relative; }
+.import-box h2 { font-size: 20px; margin: 0 40px 6px 0; }
+.import-help { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
+.import-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: #fff; font-size: 20px; cursor: pointer; }
+.import-drop { display: block; text-align: center; padding: 18px; border: 2px dashed rgba(218,154,104,.5); border-radius: 14px; cursor: pointer; color: var(--gold); font-weight: 700; }
+.import-drop input { display: none; }
+.import-list { display: grid; gap: 6px; margin: 14px 0; }
+.import-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) 24px; gap: 8px; align-items: center; font-size: 13px; }
+.import-fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.import-row select { min-width: 0; padding: 6px; border-radius: 8px; background: rgba(255,255,255,.06); color: #fff; border: 1px solid var(--line); }
+.import-row.no select { border-color: rgba(255,120,80,.6); }
+.import-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.import-foot span { color: var(--muted); font-size: 13px; }
+.admin-strip { padding: 14px 16px 0; }

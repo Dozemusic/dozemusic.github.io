@@ -4,7 +4,7 @@ La musique des créateurs Suno, gratuite pour tout le monde. Les artistes publie
 
 **Appli :** https://dozemusic.github.io/ · **Studio (administrateur) :** https://dozemusic.github.io/studio/
 
-Version 6.16.7
+Version 6.17.0
 
 ## Fonctions
 - **Accueil** façon plateforme de streaming : nouveaux sons mis en exergue (badge « NOUVEAU » 7 jours, section « Nouveaux sons » en tête, son tout juste publié à la une, bandeau « X nouveaux sons depuis ta dernière visite »), titre à la une, rayons « Écoutés récemment », « Nouveautés », « Pépites à découvrir » (titres peu écoutés mis en avant à tour de rôle), « Les plus écoutées », artistes et genres.
@@ -22,6 +22,7 @@ Version 6.16.7
 - **Radio DOZE : fondus enchaînés et signature « DOZE BY CLB »** (Voix DOZE activée) : chaque titre suivant est préparé avec la fin du titre en cours mélangée à son début (fondu enchaîné de 6 s à puissance constante) ; la signature passe sur le fondu de chaque transition et sur le moment chaud du titre (envolée ou pont), musique baissée. Le passage se fait 6 s avant la fin, aussi écran verrouillé. Sans préparation : signature par-dessus le début du titre (ordinateur, Android) ou entre les titres (iPhone).
 - **Égaliseur DOZE** : 10 bandes paramétriques avec courbe à glisser au doigt et spectre en direct, basses profondes, clarté, espace 3D (stéréo), **confort casque** (crossfeed Bauer/Linkwitz : chaque oreille entend un peu l'autre côté, réglages Léger, Naturel, Fort ; en pause pendant Orbite), volume nivelé (sonie de chaque titre mesurée selon ITU-R BS.1770 et ramenée à −14 LUFS par un gain fixe, crête gardée sous −1 dBFS), limiteur anti-saturation, comparaison A/B et réglages personnels enregistrés.
 - **IA DOZE** : si l'artiste n'indique pas le genre, l'appli le déduit (titre, fiche de création Suno, puis analyse du son : tempo, poids des basses, attaques, dynamique) et applique le bon réglage, plus une correction tonale propre à chaque morceau. Le résultat est partagé entre auditeurs après la mise à jour `supabase/migration-7.sql`.
+- **Remplacer les sons (admin)** : depuis Mon compte en mode administrateur, l'import groupé des fichiers Suno d'origine (MP3/WAV). DOZE les range sur les bons titres par leur nom, les héberge dans son propre stockage et rend l'égaliseur, Orbite et l'écoute hors ligne — sans dépendre de Suno.
 - **DOZE Studio** (`/studio/`) : tableau de bord réservé à l'administrateur (clé admin) : écoutes, auditeurs uniques, coups de cœur, nouveaux comptes, titres et artistes, top titres, pays, signalements avec modération, avis. Nécessite `supabase/migration-8.sql`.
 - Installable sur téléphone (PWA).
 

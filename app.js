@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.7";
+  const VERSION = "6.17.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -251,6 +251,77 @@
   const sunoCover = id => `https://cdn2.suno.ai/image_large_${id}.jpeg`;
 
   // ---------- données ----------
+  // ---------- Import groupé des vrais fichiers Suno (administrateur) ----------
+  // Suno chiffre son flux depuis déc. 2026 : la seule façon de retrouver le son DOZE complet (égaliseur, Orbite,
+  // hors ligne) est d'héberger les fichiers d'origine. L'admin télécharge ses MP3 depuis son compte Suno et les dépose
+  // ici d'un coup ; DOZE les range sur les bons titres par le nom, les envoie dans le stockage et répare chaque titre.
+  function openSunoImport() {
+    if (!sb || !adminKey) { toast("Réservé à l'administrateur."); return; }
+    const sunoTracks = S.all.filter(t => t.source === "suno");
+    const ov = document.createElement("div"); ov.className = "import-ov"; ov.id = "import-ov";
+    ov.innerHTML = `<div class="import-box">
+      <button class="import-x" type="button" aria-label="Fermer">×</button>
+      <h2>Remplacer les sons par tes fichiers Suno</h2>
+      <p class="import-help">Sur Suno (ordinateur), télécharge tes chansons en MP3 (⋯ › Download › MP3 Audio). Dépose-les tous ici d'un coup : DOZE les reconnaît par leur nom et remet l'égaliseur et Orbite.</p>
+      <label class="import-drop"><input id="import-files" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" multiple>
+        <span>📂 Choisir mes fichiers</span></label>
+      <div id="import-list" class="import-list"></div>
+      <div class="import-foot"><span id="import-count"></span><button class="btn btn-gold" id="import-go" type="button" disabled>Envoyer</button></div>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => { ov.remove(); };
+    ov.querySelector(".import-x").onclick = close;
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    let rows = [];
+    const normName = s => norm(String(s).replace(/\.[a-z0-9]+$/i, "").replace(/\s*\(\d+\)$/, "").replace(/[_-]+/g, " "));
+    const paint = () => {
+      const list = $("import-list"), opts = t => sunoTracks.map(x => `<option value="${x.id}"${rows.find(r => r.tid === x.id && r.file !== null) ? "" : ""}>${esc(x.title)} — ${esc(x.artist)}</option>`).join("");
+      list.innerHTML = rows.map((r, i) => `<div class="import-row ${r.tid ? "ok" : "no"}">
+        <span class="import-fn" title="${esc(r.file.name)}">${esc(r.file.name)}</span>
+        <select data-ir="${i}"><option value="">— ignorer —</option>${sunoTracks.map(x => `<option value="${x.id}" ${r.tid === x.id ? "selected" : ""}>${esc(x.title)} — ${esc(x.artist)}</option>`).join("")}</select>
+        <span class="import-st" id="import-st-${i}">${r.tid ? "✓" : "?"}</span></div>`).join("");
+      list.querySelectorAll("[data-ir]").forEach(sel => sel.onchange = () => { rows[+sel.dataset.ir].tid = sel.value || null; paint(); });
+      const n = rows.filter(r => r.tid).length;
+      $("import-count").textContent = rows.length ? `${n} / ${rows.length} reconnu${n > 1 ? "s" : ""}` : "";
+      $("import-go").disabled = !n;
+    };
+    $("import-files").onchange = e => {
+      const used = new Set();
+      rows = [...e.target.files].map(f => {
+        const nm = normName(f.name);
+        let m = sunoTracks.find(t => !used.has(t.id) && norm(t.title) === nm);
+        if (!m) m = sunoTracks.find(t => !used.has(t.id) && (norm(t.title).includes(nm) || nm.includes(norm(t.title))) && nm.length > 3);
+        if (m) used.add(m.id);
+        return { file: f, tid: m ? m.id : null };
+      });
+      paint();
+    };
+    $("import-go").onclick = async () => {
+      const go = $("import-go"); go.disabled = true; let done = 0, fail = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i]; if (!r.tid) continue;
+        const st = $("import-st-" + i); st.textContent = "⏳";
+        try {
+          const ext = (r.file.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase();
+          const path = `audio/repl-${r.tid}-${Date.now()}.${ext}`;
+          const up = await sb.storage.from("songs").upload(path, r.file, { contentType: r.file.type || "audio/mpeg", upsert: true });
+          if (up.error) throw up.error;
+          const url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+          const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?setaudio`, { method: "POST",
+            headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
+            body: JSON.stringify({ id: r.tid, url, key: adminKey }) });
+          const j = await resp.json().catch(() => null);
+          if (!j || !j.ok) throw new Error(j && j.error || "échec");
+          const t = byId(r.tid); if (t) t.audio_url = url;
+          st.textContent = "✅"; done++;
+        } catch (err) { console.warn(err); st.textContent = "❌"; fail++; }
+      }
+      toast(`${done} son${done > 1 ? "s" : ""} remplacé${done > 1 ? "s" : ""}${fail ? ", " + fail + " en échec" : ""}. L'égaliseur et Orbite fonctionnent de nouveau.`);
+      go.textContent = "Terminé";
+      if (done) await load();
+    };
+  }
+
   async function load() {
     if (!sb) { S.loaded = true; const off = Object.values(offline); if (off.length) { S.offlineMode = true; S.all = off.map(o => ({ likes: 0, ...o.t })); } render(); return; }
     const cols = "id,title,artist,genre,source,suno_id,audio_url,cover_url,plays,likes,created_at";
@@ -520,7 +591,8 @@
     },
     compte() {
       const p = S.profile, u = S.user;
-      if (u) return mobileBrand + `<div class="acc">
+      const adminStrip = adminKey ? `<div class="admin-strip"><button class="acc-card acc-admin" type="button" data-import-suno><b>🎵 Remplacer les sons (admin)</b><span>Envoie tes fichiers Suno (MP3/WAV) : DOZE les range sur les bons titres et rend l'égaliseur et Orbite.</span></button></div>` : "";
+      if (u) return mobileBrand + adminStrip + `<div class="acc">
         <div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg,#2E4A8C,#0F121B 80%)"></div>
           <div class="acc-avatar">${esc(((p && p.username) || u.email || "?")[0].toUpperCase())}</div>
           <div class="ph-text"><span class="eyebrow">Mon compte</span><h1>${esc((p && p.username) || "Bienvenue")}</h1><span class="stats">${esc(u.email || "")}</span></div></div>
@@ -534,7 +606,7 @@
         <div class="acc-actions"><button class="btn" type="button" data-auth="logout">Me déconnecter</button></div>
         ${privacyNote()}</div>`;
       const mode = S.authMode || "signup";
-      return mobileBrand + `<div class="acc auth">
+      return mobileBrand + adminStrip + `<div class="acc auth">
         <div class="auth-head"><img src="brand/logo-doze.webp" alt="" class="auth-logo"><h1>${mode === "signup" ? "Crée ton compte DOZE" : "Content de te revoir"}</h1>
           <p>${mode === "signup" ? "Gratuit. Indispensable pour publier tes sons. L'écoute reste libre pour tous, sans compte." : "Connecte-toi avec ton e-mail et ton mot de passe."}</p></div>
         <div class="seg"><button class="${mode === "signup" ? "is-on" : ""}" type="button" data-auth-mode="signup">Créer un compte</button><button class="${mode === "login" ? "is-on" : ""}" type="button" data-auth-mode="login">Se connecter</button></div>
@@ -702,6 +774,7 @@
 
   // ---------- clics dans les vues ----------
   $("view").addEventListener("click", e => {
+    if (e.target.closest("[data-import-suno]")) { openSunoImport(); return; }
     const like = e.target.closest("[data-like]"); if (like) { toggleFav(like.dataset.like); return; }
     if (e.target.closest("[data-newlist]")) { newList(); return; }
     const pk = e.target.closest("[data-pack]"); if (pk) { runPack(pk.dataset.pack); return; }
