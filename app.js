@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.17.0";
+  const VERSION = "6.17.1";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -258,6 +258,8 @@
   function openSunoImport() {
     if (!sb || !adminKey) { toast("Réservé à l'administrateur."); return; }
     const sunoTracks = S.all.filter(t => t.source === "suno");
+    const onDoze = t => /\/storage\/v1\/object\/public\/songs\//.test(t.audio_url || "");
+    const remaining = () => sunoTracks.filter(t => !onDoze(t));
     const ov = document.createElement("div"); ov.className = "import-ov"; ov.id = "import-ov";
     ov.innerHTML = `<div class="import-box">
       <button class="import-x" type="button" aria-label="Fermer">×</button>
@@ -267,8 +269,16 @@
         <span>📂 Choisir mes fichiers</span></label>
       <div id="import-list" class="import-list"></div>
       <div class="import-foot"><span id="import-count"></span><button class="btn btn-gold" id="import-go" type="button" disabled>Envoyer</button></div>
+      <div id="import-progress" class="import-progress"></div>
     </div>`;
     document.body.appendChild(ov);
+    const paintProgress = () => {
+      const tot = sunoTracks.length, left = remaining(), done = tot - left.length, el = ov.querySelector("#import-progress"); if (!el) return;
+      el.innerHTML = `<div class="import-bar"><i style="width:${tot ? Math.round(done / tot * 100) : 0}%"></i></div>
+        <b>${done} / ${tot} déjà en son DOZE complet.</b>
+        ${left.length ? `<details><summary>${plural(left.length, "titre")} encore chez Suno (à remplacer quand tu peux)</summary><ul>${left.slice(0, 80).map(t => `<li>${esc(t.title)}${onDoze(t) ? "" : ""} <span>${esc(t.artist)}</span></li>`).join("")}</ul></details>` : "🎉 Tout ton catalogue est hébergé par DOZE, indépendant de Suno."}`;
+    };
+    paintProgress();
     const close = () => { ov.remove(); };
     ov.querySelector(".import-x").onclick = close;
     ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -318,7 +328,7 @@
       }
       toast(`${done} son${done > 1 ? "s" : ""} remplacé${done > 1 ? "s" : ""}${fail ? ", " + fail + " en échec" : ""}. L'égaliseur et Orbite fonctionnent de nouveau.`);
       go.textContent = "Terminé";
-      if (done) await load();
+      if (done) { await load(); paintProgress(); }
     };
   }
 
