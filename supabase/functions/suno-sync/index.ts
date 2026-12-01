@@ -223,6 +223,20 @@ Deno.serve(async (req) => {
     }
     return json({ fixed, removed });
   }
+  // Diagnostic du lecteur officiel : ?embed=<idSuno> → la page « embed » de Suno existe-t-elle, et que contient-elle ?
+  const emb = qs.get("embed");
+  if (emb && /^[0-9a-f-]{36}$/i.test(emb)) {
+    const out: any = {};
+    for (const path of [`embed/${emb}`, `song/${emb}`]) {
+      try {
+        const r = await fetch(`https://suno.com/${path}`, { headers: UA }); const t = await r.text();
+        out[path] = { status: r.status, size: t.length, xfo: r.headers.get("x-frame-options"), csp: (r.headers.get("content-security-policy") || "").match(/frame-ancestors[^;]*/)?.[0] || null,
+          audio: [...new Set(t.match(/https:\/\/[^"'\s\\]+\.(?:mp3|m4a|mp4|m3u8)[^"'\s\\]*/g) || [])].slice(0, 6),
+          postMessage: /postMessage/.test(t), title: (/<title>([^<]*)/.exec(t) || [])[1] || null };
+      } catch (e) { out[path] = { error: String(e) }; }
+    }
+    return json(out);
+  }
   // Diagnostic : ?probe=<idSuno> → ce que répond chaque adresse audio, vue depuis le serveur Supabase
   const probe = qs.get("probe");
   if (probe && /^[0-9a-f-]{36}$/i.test(probe)) {

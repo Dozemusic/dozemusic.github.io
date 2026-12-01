@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.4";
+  const VERSION = "6.16.5";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -50,6 +50,9 @@
   // (leurs lecteurs officiels, affichés à l'écran comme l'exigent leurs conditions).
   const media = $("audio");
   const EXT_SC = /^https:\/\/soundcloud\.com\//, EXT_YT = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/;
+  // Lecteur officiel de Suno (page « embed », faite pour être intégrée à d'autres sites) : depuis décembre 2026, Suno
+  // refuse la lecture directe de ses fichiers et chiffre son .m4a ; son propre lecteur, lui, lit la chanson.
+  const EXT_SUNO = /^https:\/\/suno\.com\/embed\/([0-9a-f-]{36})/i;
   // Fin novembre 2026, Suno a fermé l'accès direct aux vidéos MP4 (cdn1.suno.ai/<id>.mp4 → 403). Le son reste publié
   // en .m4a sur CloudFront : DOZE s'en sert en secours. Ce serveur autorise-t-il la lecture par le moteur audio (CORS) ?
   // On l'essaie une fois ; s'il refuse, on lit le .m4a en direct, sans égaliseur ni Orbite pour ce titre.
@@ -100,7 +103,7 @@
     load(u) {
       if (this.ext && this.ext.kind === "sc" && EXT_SC.test(u) && this.ext.w) { this.ext.swap(u); return; }
       this.dropExt();
-      if (EXT_SC.test(u) || EXT_YT.test(u)) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); this.ext = (EXT_SC.test(u) ? makeSC : makeYT)(u, this); return; }
+      if (EXT_SC.test(u) || EXT_YT.test(u) || EXT_SUNO.test(u)) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); this.ext = (EXT_SC.test(u) ? makeSC : EXT_YT.test(u) ? makeYT : makeSuno)(u, this); return; }
       if (corsOk(u)) this.el.crossOrigin = "anonymous"; else this.el.removeAttribute("crossorigin");
       this.el.src = u;
     }
@@ -136,6 +139,17 @@
       w.bind(E.PLAY_PROGRESS, e => { x.time = e.currentPosition / 1000; P.emit("timeupdate"); });
       w.bind(E.ERROR, () => { x.err = { code: 4 }; P.emit("error"); });
     }).catch(() => { x.err = { code: 4 }; P.emit("error"); });
+    return x;
+  }
+  // Lecteur Suno intégré : pas d'interface de commande publique, on l'affiche et l'auditeur touche ▶ dedans.
+  // La durée vient de la fiche du titre ; « suivant » et « précédent » changent de chanson normalement.
+  function makeSuno(url, P) {
+    const host = extHost(), ifr = document.createElement("iframe");
+    ifr.allow = "autoplay; encrypted-media"; ifr.title = "Lecteur Suno"; ifr.src = url;
+    host.appendChild(ifr); host.dataset.kind = "suno";
+    const x = { kind: "suno", url, paused: true, time: 0, dur: NaN, err: null, pending: false,
+      play() { x.pending = true; }, pause() { x.pending = false; }, seek() {}, setVolume() {},
+      destroy() { x.dead = true; host.innerHTML = ""; host.hidden = true; } };
     return x;
   }
   function makeYT(url, P) {
@@ -2964,6 +2978,8 @@
     if (S.baked && FX.ctx && !ORB.on && isIOS) fxTeardown();            // iPhone : la version pré-calculée se lit sans moteur Web Audio
     let nu = S.baked ? bk.url : playable(t.audio_url);
     // MP4 de Suno fermé ces derniers jours : on va directement au .m4a (sauf titre téléchargé, lu depuis sa copie locale)
+    const sidE = !S.baked && !offline[t.id] && /cdn1\.suno\.ai\//.test(nu) && Date.now() - store.get("sunoEmbed", 0) < 7 * 864e5 && sunoIdOf(t);
+    if (sidE) nu = "https://suno.com/embed/" + sidE;
     if (FX.ctx && !corsOk(nu) && !/^blob:/.test(nu)) fxTeardown();       // lecture sans CORS : lecteur direct, sinon silence
     audio.src = nu;
     if (autoplay) { fxResume(); audio.play().catch(() => {}); }
@@ -2972,7 +2988,7 @@
     $("np-cover").src = coverOf(t); $("np-cover").dataset.fb = t.id; delete $("np-cover").dataset.failed;
     tintFrom(t); $("np-quality").textContent = qualityLabel(t); applyAutoEq(t);
     document.querySelector(".np-art").classList.toggle("is-ext", audio.isExternal);
-    if (audio.isExternal && autoplay) { openNP(); toast(t.source === "youtube" ? "Lecture avec le lecteur YouTube. Touche ▶ sur la vidéo si elle ne démarre pas." : "Lecture avec le lecteur SoundCloud. Touche ▶ s'il ne démarre pas."); }
+    if (audio.isExternal && autoplay) { openNP(); toast(t.source === "youtube" ? "Lecture avec le lecteur YouTube. Touche ▶ sur la vidéo si elle ne démarre pas." : t.source === "suno" ? "Lecture avec le lecteur officiel de Suno : touche ▶ dans le lecteur." : "Lecture avec le lecteur SoundCloud. Touche ▶ s'il ne démarre pas."); }
     loadLyr(t); syncDl(); loadWave(t);
     $("np-title").textContent = t.title; $("np-artist").textContent = t.artist;
     renderTags(t); S.lyricsFor = null; if (!$("np").hidden && S.npTab === "lyrics") loadLyrics();
@@ -3322,6 +3338,12 @@
     // Secours Suno : MP4 refusé → .m4a avec CORS → .m4a en lecture directe ; ensuite seulement on passe au suivant.
     // (Le .m4a CloudFront de Suno est chiffré depuis décembre 2026 : inutilisable, on ne s'en sert plus.)
     const t = current(), sid = !audio.isExternal && !S.baked && sunoIdOf(t);
+    // Suno refuse la lecture directe : on passe à son lecteur officiel intégré (et les titres suivants y vont directement)
+    if (sid && !audio.isExternal) {
+      store.set("sunoEmbed", Date.now()); if (FX.ctx) fxTeardown();
+      audio.src = "https://suno.com/embed/" + sid; document.querySelector(".np-art").classList.add("is-ext"); openNP();
+      toast("Lecture avec le lecteur officiel de Suno : touche ▶ dans le lecteur."); return;
+    }
     // Dernier recours : le robot DOZE (Supabase) copie le son dans le stockage DOZE et répare le titre pour tout le monde
     if (sid && cfg.supabaseUrl && !(S.copyTried ||= {})[sid]) {
       S.copyTried[sid] = 1; toast("Récupération du son de ce titre…");
