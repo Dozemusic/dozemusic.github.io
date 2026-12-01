@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.18.0";
+  const VERSION = "6.18.1";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -251,6 +251,24 @@
   const sunoCover = id => `https://cdn2.suno.ai/image_large_${id}.jpeg`;
 
   // ---------- données ----------
+  // Extrait la piste audio d'une vidéo dans le navigateur et la rend en WAV (pour servir d'inspiration au moteur).
+  async function extractAudio(file) {
+    try {
+      const buf = await file.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC();
+      const audio = await ctx.decodeAudioData(buf); ctx.close();
+      const n = audio.length, ch = Math.min(2, audio.numberOfChannels), sr = audio.sampleRate;
+      const data = [...Array(ch)].map((_, c) => audio.getChannelData(c));
+      const bytes = 44 + n * ch * 2, out = new DataView(new ArrayBuffer(bytes));
+      const wr = (o, str) => { for (let i = 0; i < str.length; i++) out.setUint8(o + i, str.charCodeAt(i)); };
+      wr(0, "RIFF"); out.setUint32(4, bytes - 8, true); wr(8, "WAVE"); wr(12, "fmt "); out.setUint32(16, 16, true);
+      out.setUint16(20, 1, true); out.setUint16(22, ch, true); out.setUint32(24, sr, true); out.setUint32(28, sr * ch * 2, true);
+      out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); wr(36, "data"); out.setUint32(40, n * ch * 2, true);
+      let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { let v = Math.max(-1, Math.min(1, data[c][i])); out.setInt16(o, v < 0 ? v * 32768 : v * 32767, true); o += 2; }
+      return new Blob([out.buffer], { type: "audio/wav" });
+    } catch (e) { console.warn("extraction audio", e); return null; }
+  }
+
   // ---------- Studio IA : publier une chanson générée directement dans DOZE ----------
   // La chanson est générée par l'assistant DOZE (style + idée), puis l'admin dépose le fichier ici : DOZE l'héberge
   // dans son propre stockage et l'ajoute au catalogue. Son DOZE complet dès la première seconde, indépendant de Suno.
@@ -268,6 +286,9 @@
       <div class="field"><label for="st-artist">Artiste</label><input id="st-artist" maxlength="80" value="${esc(me)}"></div>
       <div class="field"><label>Style</label><div class="chips" id="st-genres">${GENRES.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div></div>
       <div class="field"><label for="st-lyrics">Paroles (facultatif)</label><textarea id="st-lyrics" rows="4" placeholder="Colle les paroles pour l'affichage karaoké (facultatif)"></textarea></div>
+      <div class="field"><label>🎧 Inspiration (facultatif) — une musique ou une vidéo dont DOZE reprend le style</label>
+        <label class="studio-drop small ref"><input id="st-ref" type="file" accept="audio/*,video/*"><span id="st-ref-lbl">⬆️ Téléverser un audio ou une vidéo</span></label>
+        <p id="st-ref-note" class="st-ref-note" hidden></p></div>
       <label class="studio-drop small"><input id="st-cover" type="file" accept="image/*"><span id="st-cover-lbl">🖼️ Pochette (facultatif)</span></label>
       <div class="import-foot"><span id="st-msg"></span><button class="btn btn-gold" id="st-go" type="button" disabled>Publier dans DOZE</button></div>
     </div>`;
@@ -280,6 +301,25 @@
     const file = () => $("st-file").files[0], check = () => { $("st-go").disabled = !(file() && $("st-title").value.trim() && $("st-artist").value.trim()); };
     $("st-file").onchange = () => { const f = file(); if (f) { $("st-file-lbl").textContent = "🎵 " + f.name; if (!$("st-title").value) $("st-title").value = f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s*\(\d+\)$/, ""); } check(); };
     $("st-cover").onchange = () => { const c = $("st-cover").files[0]; if (c) $("st-cover-lbl").textContent = "🖼️ " + c.name; };
+    let refUrl = null;
+    $("st-ref").onchange = async () => {
+      const rf = $("st-ref").files[0]; if (!rf) return;
+      const note = $("st-ref-note"); note.hidden = false; refUrl = null;
+      if (rf.size > 40 * 1024 * 1024) { note.textContent = "Fichier trop lourd (40 Mo max). Choisis un extrait plus court."; return; }
+      $("st-ref-lbl").textContent = "⬆️ " + rf.name; note.textContent = "Envoi de l'inspiration…";
+      try {
+        const isVideo = /^video\//.test(rf.type) || /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(rf.name);
+        let blob = rf, ext = (rf.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase(), ctype = rf.type || "audio/mpeg";
+        if (isVideo) { const ex = await extractAudio(rf); if (ex) { blob = ex; ext = "wav"; ctype = "audio/wav"; } }   // on garde la piste audio de la vidéo
+        const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "");
+        const path = `refs/ref-${id}.${ext}`;
+        const up = await sb.storage.from("songs").upload(path, blob, { contentType: ctype, upsert: true });
+        if (up.error) throw up.error;
+        refUrl = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+        note.innerHTML = `✓ Inspiration prête. <button type="button" class="link" data-copy-ref>Copier le lien</button> pour que l'assistant DOZE compose dans ce style.`;
+        note.querySelector("[data-copy-ref]").onclick = () => { navigator.clipboard.writeText(refUrl).then(() => toast("Lien de l'inspiration copié"), () => toast(refUrl)); };
+      } catch (err) { console.warn(err); note.textContent = "Envoi impossible : " + (err.message || err); }
+    };
     $("st-title").oninput = $("st-artist").oninput = check;
     $("st-go").onclick = async () => {
       const go = $("st-go"); go.disabled = true; const m = $("st-msg"); m.textContent = "Envoi…";
