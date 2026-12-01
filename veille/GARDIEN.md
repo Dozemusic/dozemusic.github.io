@@ -1,0 +1,46 @@
+# Gardien DOZE : registre des risques et réponses prévues
+
+Le gardien, c'est le robot DOZE quand il contrôle la santé de l'appli au lieu de l'améliorer. À chaque passage (nuit et midi), il lance `python3 -I veille/outils/sante.py`, lit ce registre, applique la réponse prévue, puis note dans JOURNAL.md ce qu'il a vu et fait.
+
+Règles du gardien :
+1. **D'abord ne pas nuire** : une réparation n'est publiée qu'après les tests (node --check, Playwright 390×844 et 1280×860, aucune erreur). Dans le doute, on prévient Charles plutôt que de publier.
+2. **Chercher la cause avant de corriger** : reproduire, mesurer, une seule hypothèse à la fois (méthode « débogage systématique »). Une correction qui ne s'appuie pas sur une cause observée n'est pas une correction.
+3. **Toujours un plan B** : chaque dépendance extérieure (Suno, CDN, Supabase, GitHub) doit avoir une solution de repli écrite ici.
+4. **Prévenir Charles seulement quand il doit agir**, avec des étapes simples. Jamais de mot de passe demandé dans la discussion.
+5. **Tenir ce registre à jour** : chaque incident réel ajoute ou corrige une ligne.
+
+## Contrôles automatiques (sante.py)
+
+| Code | Ce qui est vérifié | Seuil d'alerte |
+|---|---|---|
+| CODE | Syntaxe d'app.js et de sw.js, même numéro de version dans app.js, index.html, sw.js et README | toute erreur |
+| PAGES | Dernière publication GitHub Pages réussie | échec |
+| BASE | Supabase répond, nombre de titres visibles et masqués | pas de réponse |
+| DEPENDANCE | Part des titres lus chez un tiers (Suno…) au lieu du stockage DOZE | plus de 10 % = attention, plus de 50 % = panne |
+| NOUVEAUTES | Âge du dernier titre ajouté | 3 jours ou plus (synchronisation peut-être bloquée) |
+| SUNO / ROBOT | Version de suno-sync déployée, et adresses audio que Suno accepte vu du serveur | aucune adresse acceptée |
+| SITEMAP | sitemap.xml couvre tous les titres | titres manquants |
+
+## Registre des risques
+
+| # | Risque | Signe | Réponse prévue | Qui |
+|---|---|---|---|---|
+| R1 | **Suno ferme ou change l'accès à ses fichiers** (arrivé le 1er décembre 2026 : MP4 → 403) | DEPENDANCE en panne, lecture « Ce titre ne se lit pas », SUNO 0 adresse | Copier tout le catalogue dans le stockage DOZE (`suno-sync?migrate=1`, 8 titres par appel, à relancer jusqu'à « remaining: 0 ») ; secours dans l'appli (.m4a, puis `?copy`) ; si Suno refuse aussi le serveur, demander à Charles d'envoyer les fichiers audio | Robot, puis Charles si refus total |
+| R2 | Suno change la structure de ses pages | synchronisation « 0 ajout » alors que Charles a publié, ou relais « suno-import » vide | Relever une page via le relais, adapter `parseSongs` (suno-sync et suno-import), tester avec une page enregistrée | Robot, redéploiement par Charles |
+| R3 | Fonction Supabase (suno-sync, suno-import) pas redéployée après une correction du dépôt | ROBOT « ancienne version » | Rappeler à Charles les 4 étapes PC (copier le fichier brut, coller, Deploy) | Charles |
+| R4 | Quotas gratuits Supabase dépassés (stockage 1 Go, trafic 5 Go/mois, base 500 Mo) | erreurs 402/429, téléversements refusés | Surveiller le tableau « Usage » ; au-delà de 70 % : compresser (AAC 128 kb/s), ne garder qu'une copie par titre, puis proposer l'offre payante à Charles | Robot alerte, Charles décide |
+| R5 | Projet Supabase mis en pause (inactivité de l'offre gratuite) | BASE ne répond pas | Prévenir Charles : bouton « Restore project » dans le tableau de bord | Charles |
+| R6 | Publication GitHub Pages en échec | PAGES en échec | Lire le journal de l'action, corriger, republier | Robot |
+| R7 | Version cassée publiée | erreurs JavaScript aux tests, plaintes | Revenir au commit précédent (git revert), republier, puis corriger à part | Robot |
+| R8 | Anciennes versions restées sur les téléphones | utilisateur sans la dernière fonction | Contrôle de version de l'appli (rechargement auto), page servie par le service worker mise à jour en arrière-plan | Automatique |
+| R9 | Mise à jour d'iOS ou d'Android qui change l'audio (écran verrouillé, mode silencieux, Web Audio) | plaintes iPhone | Veille WebKit (bugs.webkit.org, notes de version Safari), test sur iPhone réel par Charles | Robot + Charles |
+| R10 | Lecteurs SoundCloud / YouTube des Tendances modifiés ou bloqués | Tendances muettes | Masquer automatiquement les titres en erreur (déjà fait pour les titres bloqués par pays), revoir l'intégration | Robot |
+| R11 | Clé publique Supabase changée ou révoquée | BASE : erreur 401 | Demander à Charles la nouvelle clé « publishable » (elle est publique, pas un secret) et la mettre dans config.js | Charles + Robot |
+| R12 | Contenu signalé (abus, droits d'auteur) | signalements dans le Studio | Masquage automatique à 5 signalements (existant) ; prévenir Charles pour les cas graves | Automatique + Charles |
+| R13 | Cache du téléphone vidé, téléchargements perdus | « X/Y disponibles » | Récupération automatique (6.16.0) | Automatique |
+| R14 | Perte d'accès du robot à GitHub (push refusé) | push refusé | Le dire clairement dans le compte rendu, ne jamais forcer ; garder le travail dans un commit local | Robot |
+
+## Historique des incidents
+
+- 2026-12-01 — R1 : Suno refuse ses MP4 (403) ; tous les titres Suno muets sauf téléchargés. Secours .m4a (6.16.2) refusé aussi sur iPhone. Mise à l'abri du catalogue préparée (6.16.3), en attente du redéploiement de suno-sync. Leçon : aucun titre ne doit dépendre d'un seul serveur extérieur.
+- 2026-12-01 — Ouverture lente (page blanche jusqu'à 3 s) : corrigé en 6.16.3 (page servie depuis le téléphone).
