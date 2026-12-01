@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.0";
+  const VERSION = "6.16.1";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -3370,6 +3370,14 @@
     if (!info) { const r = await relay("song", id); info = r && r.songs && r.songs[0]; }
     if (await probeUrl(sunoAudio(id))) return { url: sunoAudio(id), info };
     if (info && !info.isPublic) return { error: "private", info };
+    // Nouvelles chansons Suno sans vidéo MP4 publique : le robot DOZE copie leur son (.m4a) dans le stockage DOZE.
+    if (cfg.supabaseUrl) {
+      try {
+        const r = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?copy=${id}`, { method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey } });
+        const j = r.ok ? await r.json() : null;
+        if (j && typeof j.url === "string" && corsOk(j.url) && await probeUrl(j.url)) return { url: j.url, info };
+      } catch {}
+    }
     return { error: "nosound", info };
   }
 

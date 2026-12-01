@@ -3,6 +3,11 @@
 // et ajoute à DOZE leurs nouvelles chansons PUBLIQUES qui n'y sont pas encore. Il ne touche jamais aux chansons existantes.
 // Appel : POST /functions/v1/suno-sync            → tous les profils suivis
 //         POST /functions/v1/suno-sync?follow=<id> → un seul profil (bouton « Mettre à jour maintenant »)
+//         POST /functions/v1/suno-sync?copy=<idSuno> → copie le son public d'une chanson dans le stockage DOZE
+//              (publication manuelle d'un lien Suno quand la vidéo MP4 n'existe pas) ; renvoie { url }
+// Depuis fin novembre 2026, Suno ne crée plus toujours la vidéo MP4 publique (cdn1.suno.ai/<id>.mp4) des nouvelles
+// chansons ; la page donne à la place un fichier audio .m4a (CloudFront). Ce fichier n'est pas autorisé tel quel dans
+// la table (contrainte audio_origin) : on le copie dans le stockage « songs » de DOZE, comme un envoi de fichier.
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -104,6 +109,27 @@ async function playable(id: string): Promise<boolean> {
   catch { return false; }
 }
 
+// Copie le fichier audio .m4a donné par Suno dans le stockage public « songs » (15 Mo max, comme les envois).
+async function copyAudio(id: string, media: string | null): Promise<string | null> {
+  if (!media || !/^https:\/\/[a-z0-9.-]+\/(?:1\/)?clip\/[0-9a-f-]{36}\.m4a$/i.test(media) && !/^https:\/\/[a-z0-9-]+\.cloudfront\.net\//.test(media)) return null;
+  try {
+    const a = await fetch(media, { headers: UA });
+    if (!a.ok) { await a.body?.cancel(); return null; }
+    const buf = new Uint8Array(await a.arrayBuffer());
+    if (buf.length < 50_000 || buf.length > 15_000_000) return null;
+    const path = `audio/suno-${id}.m4a`;
+    const up = await fetch(`${URL_DB}/storage/v1/object/songs/${path}`, { method: "POST",
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "audio/mp4", "x-upsert": "true" }, body: buf });
+    if (!up.ok) return null;
+    return `${URL_DB}/storage/v1/object/public/songs/${path}`;
+  } catch { return null; }
+}
+// Adresse audio lisible par DOZE : la vidéo MP4 publique si elle existe, sinon la copie du .m4a.
+async function audioFor(s: any): Promise<string | null> {
+  if (await playable(s.id)) return `https://cdn1.suno.ai/${s.id}.mp4`;
+  return await copyAudio(s.id, s.media);
+}
+
 async function syncOne(f: any) {
   const page = await fetch(`https://suno.com/@${f.handle}`, { headers: UA });
   if (!page.ok) return { handle: f.handle, error: `Suno a répondu ${page.status}` };
@@ -115,9 +141,10 @@ async function syncOne(f: any) {
   const fresh = songs.filter((s: any) => !known.has(s.id)).slice(0, 30);
   let added = 0; const waiting: string[] = [];
   for (const s of fresh) {
-    if (!(await playable(s.id))) { waiting.push(s.title); continue; }   // son pas encore prêt : réessayé demain
+    const audio = await audioFor(s);
+    if (!audio) { waiting.push(s.title); continue; }   // son pas encore prêt : réessayé demain
     const row: any = { title: (s.title || "Sans titre").slice(0, 120), artist: f.artist, genre: f.genre || null, source: "suno", suno_id: s.id,
-      audio_url: `https://cdn1.suno.ai/${s.id}.mp4`, cover_url: s.cover || `https://cdn2.suno.ai/image_large_${s.id}.jpeg`,
+      audio_url: audio, cover_url: s.cover || `https://cdn2.suno.ai/image_large_${s.id}.jpeg`,
       lyrics: cleanLyrics(s.lyrics), ai: true, made_with: f.made_with || "Suno", user_id: f.user_id };
     const r = await db("tracks", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
     if (r.ok) added++;
@@ -128,6 +155,18 @@ async function syncOne(f: any) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const copy = new URL(req.url).searchParams.get("copy");
+  if (copy) {
+    if (!/^[0-9a-f-]{36}$/i.test(copy)) return json({ error: "Identifiant invalide." }, 400);
+    const id = copy.toLowerCase();
+    if (await playable(id)) return json({ url: `https://cdn1.suno.ai/${id}.mp4` });
+    const page = await fetch(`https://suno.com/song/${id}`, { headers: UA });
+    if (!page.ok) return json({ error: `Suno a répondu ${page.status}` }, 502);
+    const s = parseSongs(await page.text()).songs.find((x: any) => x.id === id);
+    if (!s || !s.isPublic) return json({ error: "private" }, 404);
+    const url = await copyAudio(id, s.media);
+    return url ? json({ url }) : json({ error: "nosound" }, 404);
+  }
   const only = new URL(req.url).searchParams.get("follow");
   const q = only && /^[0-9a-f-]{36}$/i.test(only) ? `suno_follows?select=*&active=eq.true&id=eq.${only}` : "suno_follows?select=*&active=eq.true";
   const follows = await (await db(q)).json();
