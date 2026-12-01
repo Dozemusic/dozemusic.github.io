@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.15.0";
+  const VERSION = "6.16.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -444,13 +444,14 @@
         ${res.length ? rows(res, "search") : `<div class="empty">Aucune chanson ne correspond${S.q ? ` à « ${esc(S.q)} »` : ""}.</div>`}`;
     },
     bibliotheque() {
+      if (!S.offCheck || Date.now() - S.offCheck.at > 60000) setTimeout(() => verifyOffline(), 0);
       const f = [...favs].map(byId).filter(Boolean);
       const h = history.map(byId).filter(Boolean);
       return mobileBrand + `<div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg,#2E4A8C,#0F121B 75%)"></div>
           <div class="ph-text"><span class="eyebrow">Ma bibliothèque</span><h1>Coups de cœur</h1><span class="stats">${plural(f.length, "titre")} · gardés sur cet appareil, sans compte</span></div></div>
         ${f.length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="favs">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="favs">${shuffleIcon} Aléatoire</button>${offBtn(f, "favs")}</div>${rows(f, "favs")}`
           : `<div class="empty">Touche le cœur à côté d'une chanson pour la retrouver ici.</div>`}
-        <div class="sec-head"><div><h2>Téléchargés</h2><p>${Object.keys(offline).length ? plural(Object.keys(offline).length, "titre") + " · " + fmtSize(Object.values(offline).reduce((a, o) => a + (o.size || 0), 0)) + " · écoutables sans connexion" : "Écoute tes titres sans connexion, comme sur Deezer"}</p></div></div>
+        <div class="sec-head"><div><h2>Téléchargés</h2><p>${Object.keys(offline).length ? plural(Object.keys(offline).length, "titre") + " · " + fmtSize(Object.values(offline).reduce((a, o) => a + (o.size || 0), 0)) + " · écoutables sans connexion" : "Écoute tes titres sans connexion, comme sur Deezer"}${offStatus() ? "<br>" + offStatus() : ""}</p></div></div>
         ${Object.keys(offline).length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="off">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="off">${shuffleIcon} Aléatoire</button></div>${rows(Object.values(offline).sort((a, b) => b.at - a.at).map(o => byId(o.t.id) || o.t), "off")}`
           : `<div class="empty">Touche ⋮ sur une chanson puis « Télécharger », ou le bouton ⬇ dans le lecteur.</div>`}
         <div class="sec-head"><div><h2>Mes playlists</h2><p>Partage-les avec un simple lien</p></div><button class="link" type="button" data-newlist>+ Nouvelle playlist</button></div>
@@ -2436,6 +2437,41 @@
   // ---------- écoute hors ligne ----------
   const OFF_CACHE = "ecrin-offline-v1";
   const canOffline = t => !!t && (t.source === "suno" || t.source === "upload");
+  // Contrôle des téléchargements (plainte Audiomack / YouTube Music : « mes téléchargements disparaissent ») :
+  // à l'ouverture et en ouvrant la Bibliothèque, chaque titre est cherché dans le cache ; s'il a été effacé par le
+  // téléphone, il est re-téléchargé tout seul (sauf mode économie de données), et la Bibliothèque affiche « 34/34 ».
+  S.offCheck = null;
+  async function verifyOffline(repair = true) {
+    const ids = Object.keys(offline); if (!ids.length || !("caches" in window)) { S.offCheck = null; return; }
+    // WebKit n'accorde le stockage « persistant » (non effacé par le système) que sur demande, et plus volontiers à
+    // l'appli installée sur l'écran d'accueil : on le redemande à chaque ouverture tant qu'il y a des téléchargements.
+    try { if (navigator.storage && navigator.storage.persist && navigator.storage.persisted && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
+    let cache; try { cache = await caches.open(OFF_CACHE); } catch { return; }
+    const missing = [];
+    for (const id of ids) { const o = offline[id]; let hit = null; try { hit = await cache.match(playable(o.t.audio_url)); } catch {} if (!hit) missing.push(id); }
+    let persisted = null; try { persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch {}
+    const c = navigator.connection, frugal = c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ""));
+    S.offCheck = { total: ids.length, missing, at: Date.now(), persisted, waiting: !navigator.onLine || frugal };
+    if (S.view === "bibliotheque") render();
+    if (!missing.length || !repair || !navigator.onLine || frugal) return;
+    for (const id of missing) {
+      const o = offline[id]; if (!o) continue; const t = byId(id) || o.t, keep = o.lyrics;
+      delete offline[id]; store.set("offline", offline);
+      await downloadTrack(t, true, true);
+      if (offline[id]) { if (keep && !offline[id].lyrics) offline[id].lyrics = keep; store.set("offline", offline); }
+      else { offline[id] = o; store.set("offline", offline); }      // échec : le titre reste dans la liste, on réessaiera
+    }
+    const before = missing.length; await verifyOffline(false);
+    if (S.offCheck && before > S.offCheck.missing.length) toast(`${plural(before - S.offCheck.missing.length, "téléchargement")} récupéré${before - S.offCheck.missing.length > 1 ? "s" : ""} automatiquement`);
+  }
+  function offStatus() {
+    const n = Object.keys(offline).length, k = S.offCheck; if (!k || k.total !== n) return "";
+    const ok = n - k.missing.length;
+    if (!k.missing.length) return `<span class="off-ok">✓ ${ok}/${n} disponibles hors ligne${k.persisted ? " · protégés contre l'effacement automatique" : ""}</span>`;
+    return `<span class="off-warn">${ok}/${n} disponibles · ${plural(k.missing.length, "titre")} effacé${k.missing.length > 1 ? "s" : ""} par le téléphone, ${k.waiting ? "récupération dès que tu seras connecté en Wi-Fi ou 4G" : "récupération en cours…"}</span>`;
+  }
+  window.addEventListener("online", () => { if (S.offCheck && S.offCheck.missing.length) verifyOffline(); });
+  setTimeout(() => verifyOffline(), 7000);
   const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " Go" : Math.max(1, Math.round(b / 1e6)) + " Mo";
   S.dl = {};
   async function downloadTrack(t, quiet, inPack) {

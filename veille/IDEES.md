@@ -9,7 +9,7 @@ DOZE a déjà : zéro pub, gratuit, mention « IA », égaliseur, hors ligne, pa
 
 - [x] (P1) Corbeille : playlists et coups de cœur supprimés récupérables 30 jours — Apple Music (« 400 sons disparus ») — fait en 6.15.0 (Corbeille dans la Bibliothèque)
 - [x] (P1) Aléatoire vraiment varié — fait en 6.5.0 (« Aléatoire DOZE », bouton « Hasard pur ») : ne pas rejouer un titre écouté dans les N derniers, mélange équilibré entre artistes — Spotify, YouTube Music
-- [ ] (P1) Vérification des téléchargements hors ligne au démarrage (titres manquants re-téléchargés, compteur clair « 34/34 disponibles ») — Audiomack, YouTube Music
+- [x] (P1) Vérification des téléchargements hors ligne au démarrage (titres manquants re-téléchargés, compteur clair « 34/34 disponibles ») — Audiomack, YouTube Music — fait en 6.16.0
 - [ ] (P1) « Tout écouter » d'un artiste (discographie en un appui, aléatoire ou dans l'ordre) bien visible sur sa page — Deezer
 - [ ] (P2) Mode économie de données (qualité réduite en 3G/4G, préchargement du titre suivant en Wi-Fi seulement, compteur de Mo) — Audiomack CI, Deezer 4G
 - [ ] (P2) Radio plus pertinente : même genre, tempo proche (BPM déjà analysé), énergie proche — Apple Music
@@ -56,7 +56,15 @@ Plaintes : Audiomack CI : pubs toutes les 10 minutes, même hors connexion ; alb
 - [ ] (P2) Pochettes gardées avec les titres téléchargés (copie locale de l'image, affichée hors connexion) — Apple Music NG
 - [ ] (P2) Respect strict de l'ordre d'un album ou d'une playlist quand l'aléatoire est coupé (et indicateur clair du mode) — YouTube Music GB
 
+## Veille du 1er décembre 2026 (avis App Store : Spotify GB, Apple Music FR, Audiomack NG, Deezer CM, Amazon Music US ; flux Tidal GB vide)
+Plaintes : Spotify GB : 6 passages par heure en gratuit, impossible de revenir en arrière dans un titre ou de rejouer un titre écouté plus tôt, file d'attente retirée, pubs même en Premium sur les podcasts. Audiomack NG : « 30 minutes de pubs » pour télécharger, l'aléatoire ne mélange pas. Deezer Cameroun : abonnement obligatoire dès la création du compte. Apple Music FR : l'appli lance la musique toute seule au branchement Bluetooth, sollicitations d'abonnement incessantes, synchronisation de la collection cassée. Amazon Music US : mode hors ligne supprimé, l'appli fige et s'arrête même avec un bon réseau, pas de réglage de vitesse.
+DOZE fait déjà : passages illimités, retour en arrière et historique, file d'attente, zéro pub, hors ligne vérifié (6.16.0), vitesse de lecture.
+
+- [ ] (P2) « Rejouer un titre écouté plus tôt » : historique de la session accessible depuis le lecteur (onglet « Déjà écoutés ») — Spotify GB
+- [ ] (P3) Option « Ne jamais démarrer la musique toute seule » (au branchement Bluetooth ou à l'ouverture) — Apple Music FR
+
 ## Son (voir SON.md)
+- [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
 - [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable
 - [x] (P3) Crossfeed optionnel au casque (réduit la fatigue des mixages très stéréo) — fait en 6.4.0 (« Confort casque », préréglages bs2b)

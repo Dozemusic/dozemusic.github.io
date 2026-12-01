@@ -880,3 +880,7 @@ html, body, .main, .np { overflow-x: hidden; }
 .trash-list li span { display: grid; gap: 2px; min-width: 0; }
 .trash-list li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trash .chip-x2 { color: var(--muted); }
+
+/* Contrôle des téléchargements */
+.off-ok { color: #9BE3C6; font-weight: 600; }
+.off-warn { color: var(--gold); font-weight: 600; }

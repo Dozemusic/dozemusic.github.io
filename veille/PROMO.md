@@ -35,3 +35,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **Facebook (pour les artistes)**
 > Artistes Suno : publiez vos sons sur DOZE, partagez le lien de votre chanson, et vos fans voient votre pochette directement dans WhatsApp. Gratuit, sans pub, sans compte obligatoire pour écouter. 👉 https://dozemusic.github.io/
+
+## 1er décembre 2026
+
+**WhatsApp**
+> 📶 Tes sons téléchargés disparaissent sur les autres applis ? Sur DOZE, l'appli vérifie tes téléchargements à chaque ouverture et récupère toute seule ceux qui manquent. Gratuit et sans pub. 👉 https://dozemusic.github.io/
+
+**TikTok (capture : « ✓ 34/34 disponibles hors ligne »)**
+> Pas de réseau ? Pas grave. Sur DOZE tes sons téléchargés restent là, et si le téléphone en efface un, DOZE le reprend tout seul 🔁 #suno #musique #horsligne #civ #nigeria
+
+**Facebook (conseil d'installation)**
+> Astuce DOZE : installe l'appli sur ton écran d'accueil (Partager › « Sur l'écran d'accueil » sur iPhone, ou « Installer l'appli » sur Android). Tes téléchargements sont mieux protégés contre l'effacement automatique du téléphone. 👉 https://dozemusic.github.io/

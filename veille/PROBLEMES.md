@@ -4,6 +4,10 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
 
 ## Ouverts
 
+- [ ] **Téléchargements effacés par le téléphone** — plainte récurrente chez Audiomack et YouTube Music, risque identique pour DOZE (le système peut vider le stockage d'un site).
+  Veille du 1er déc. (robot) : WebKit peut effacer tout le stockage d'un site (Cache API compris) après 7 jours sans visite dans Safari ; un site en mode « persistant » ou ouvert au moment du nettoyage est épargné, et WebKit accorde plus volontiers la persistance à l'appli installée sur l'écran d'accueil (https://webkit.org/?p=14403 « Updates to Storage Policy » ; MDN « Storage quotas and eviction criteria » ; https://web.dev/persistent-storage). Un développeur signale sur les forums Apple qu'il faut redemander la persistance à chaque ouverture (https://developer.apple.com/forums/thread/710157).
+  Fait en 6.16.0 : demande de persistance à chaque ouverture (plus seulement au téléchargement) ; vérification de chaque titre téléchargé à l'ouverture et en ouvrant la Bibliothèque ; re-téléchargement automatique de ce qui manque dès qu'il y a du réseau (sauf économie de données) ; compteur « 34/34 disponibles hors ligne » et mention « protégés contre l'effacement automatique » quand la persistance est accordée. Conseil à donner aux auditeurs : installer DOZE sur l'écran d'accueil.
+
 - [ ] **Plus de son après une pause sur iPhone (le titre avance)** — signalé par Charles le 27 novembre 2026 (radio, écran allumé, pas en mode silencieux).
   Hypothèse retenue : depuis 6.6.0, DOZE créait en arrière-plan un AudioContext (préparation des Moments 3D en direct) et imposait la session audio « playback » dès l'ouverture ; sur iOS, ce moteur inactif peut perturber la session audio de l'élément <audio> après une pause.
   Fait en 6.12.1 : plus aucun AudioContext ni changement de session sur iPhone tant que l'auditeur n'ouvre pas Orbite ou l'égaliseur ; bouton « 🔧 Réparer le son » dans le menu ⋯ (lecteur neuf branché directement, au même endroit). À confirmer par Charles ; sinon, piste suivante : lecture des versions pré-calculées (blob WAV) après pause.
@@ -43,5 +47,6 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
   - À faire par Charles une seule fois : déclarer le site dans Google Search Console (propriété « https://dozemusic.github.io/ », vérification par fichier HTML à déposer dans le dépôt : le robot peut le faire si Charles transmet le nom du fichier), puis soumettre sitemap.xml.
   - 29 nov. : pages de partage et sitemap régénérés (titres ajoutés ou retirés depuis la veille).
   - 30 nov. : pages de partage et sitemap régénérés.
+  - 1er déc. : pages de partage et sitemap régénérés.
 
 - [corrigé v6.12.2] Signature radio inaudible sur iPhone → jouée sur le lecteur principal aux transitions (garde 9,5 s, reprise automatique du titre suivant).
