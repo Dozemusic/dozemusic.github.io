@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.1";
+  const VERSION = "6.16.2";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -50,7 +50,13 @@
   // (leurs lecteurs officiels, affichés à l'écran comme l'exigent leurs conditions).
   const media = $("audio");
   const EXT_SC = /^https:\/\/soundcloud\.com\//, EXT_YT = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/;
-  const corsOk = u => /^https:\/\/(cdn\d?\.suno\.ai|[a-z0-9]+\.supabase\.co)\//.test(u);
+  // Fin novembre 2026, Suno a fermé l'accès direct aux vidéos MP4 (cdn1.suno.ai/<id>.mp4 → 403). Le son reste publié
+  // en .m4a sur CloudFront : DOZE s'en sert en secours. Ce serveur autorise-t-il la lecture par le moteur audio (CORS) ?
+  // On l'essaie une fois ; s'il refuse, on lit le .m4a en direct, sans égaliseur ni Orbite pour ce titre.
+  const SUNO_ALT = "https://d2lwuy8qc234o3.cloudfront.net/1/clip/";
+  let cfCors = store.get("cfCors", null), cdn1Dead = store.get("cdn1Dead", 0);
+  const sunoIdOf = t => t && t.source === "suno" ? (t.suno_id || (String(t.audio_url || "").match(/suno\.ai\/([0-9a-f-]{36})\./i) || [])[1] || null) : null;
+  const corsOk = u => /^https:\/\/(cdn\d?\.suno\.ai|[a-z0-9]+\.supabase\.co)\//.test(u) || (cfCors !== false && String(u).startsWith(SUNO_ALT));
   const loadScript = src => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
   let scApi, ytApi;
   const scReady = () => scApi || (scApi = loadScript("https://w.soundcloud.com/player/api.js"));
@@ -1162,7 +1168,8 @@
     } catch (e) { console.warn(e); FX.ctx = null; return false; }
   }
   function fxResume() {
-    if (FX.enabled && !(S.baked && isIOS)) fxGraph();                            // version 3D pré-calculée : lecteur direct, pour l'écran verrouillé
+    const src = audio.src || "", fxOk = !src || corsOk(src) || /^blob:/.test(src);   // son sans CORS : le moteur audio le rendrait muet
+    if (FX.enabled && fxOk && !(S.baked && isIOS)) fxGraph();                            // version 3D pré-calculée : lecteur direct, pour l'écran verrouillé
     if (FX.ctx && FX.ctx.state !== "running") FX.ctx.resume().catch(() => {});
     applyEq();
   }
@@ -2482,8 +2489,10 @@
     S.dl[t.id] = 0; syncDl();
     try {
       const url = playable(t.audio_url);
-      const res = await fetch(url, { mode: "cors" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      let res = await fetch(url, { mode: "cors" }).catch(() => null);
+      const sid = (!res || !res.ok) && sunoIdOf(t);
+      if (sid) res = await fetch(SUNO_ALT + sid + ".m4a", { mode: "cors" });   // MP4 Suno fermé : copie du .m4a, rangée sous la même adresse
+      if (!res || !res.ok) throw new Error("HTTP " + (res && res.status));
       const total = +res.headers.get("content-length") || 0, reader = res.body.getReader(), parts = []; let got = 0;
       for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (total) { S.dl[t.id] = got / total; syncDl(); } }
       const blob = new Blob(parts, { type: res.headers.get("content-type") || "audio/mp4" });
@@ -2948,7 +2957,12 @@
     const prevId = S.lastPlayedId; S.lastPlayedId = t.id; S.xfGo = false; S.xfTry = false;
     const bk0 = BAKE.ready.get(t.id), bk = bk0 && (!bk0.xfFrom || bk0.xfFrom === prevId) ? bk0 : null; S.baked = !!bk;
     if (S.baked && FX.ctx && !ORB.on && isIOS) fxTeardown();            // iPhone : la version pré-calculée se lit sans moteur Web Audio
-    audio.src = S.baked ? bk.url : playable(t.audio_url);
+    let nu = S.baked ? bk.url : playable(t.audio_url);
+    // MP4 de Suno fermé ces derniers jours : on va directement au .m4a (sauf titre téléchargé, lu depuis sa copie locale)
+    const sid = !S.baked && !offline[t.id] && Date.now() - cdn1Dead < 3 * 864e5 && /cdn1\.suno\.ai\//.test(nu) && sunoIdOf(t);
+    if (sid) nu = SUNO_ALT + sid + ".m4a";
+    if (FX.ctx && !corsOk(nu) && !/^blob:/.test(nu)) fxTeardown();       // lecture sans CORS : lecteur direct, sinon silence
+    audio.src = nu;
     if (autoplay) { fxResume(); audio.play().catch(() => {}); }
     $("p-title").textContent = t.title; $("p-artist").textContent = t.artist;
     const img = $("p-cover"); img.src = coverOf(t); img.dataset.fb = t.id; delete img.dataset.failed; img.hidden = false;
@@ -3300,7 +3314,22 @@
     });
     audio.addEventListener("loadedmetadata", () => { lastT = 0; }); }
   audio.addEventListener("ended", () => { if (S.sigPlaying) return; if (audio.isExternal && S.repeat === "one") { audio.currentTime = 0; audio.play(); return; } next(true); });
-  audio.addEventListener("error", () => { if (S.sigPlaying) return; if (audio.src) { toast("Ce titre n'est pas encore écoutable (son non public chez Suno). Passage au suivant."); setTimeout(() => next(true), 900); } });
+  audio.addEventListener("error", () => {
+    if (S.sigPlaying) return;
+    // Secours Suno : MP4 refusé → .m4a avec CORS → .m4a en lecture directe ; ensuite seulement on passe au suivant.
+    const t = current(), sid = !audio.isExternal && !S.baked && sunoIdOf(t), alt = sid && SUNO_ALT + sid + ".m4a", src = audio.src;
+    if (alt && (src !== alt || (cfCors !== false && audio.el.crossOrigin))) {
+      if (src === alt) { cfCors = false; store.set("cfCors", false); }
+      if (FX.ctx && !corsOk(alt)) fxTeardown();
+      audio.src = alt; fxResume(); audio.play().catch(() => {}); return;
+    }
+    if (audio.src) { toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900); }
+  });
+  audio.addEventListener("playing", () => {
+    if (!String(audio.src).startsWith(SUNO_ALT)) return;
+    if (Date.now() - cdn1Dead > 864e5) { cdn1Dead = Date.now(); store.set("cdn1Dead", cdn1Dead); }
+    if (cfCors === null && audio.el.crossOrigin) { cfCors = true; store.set("cfCors", true); }
+  });
   if ("mediaSession" in navigator) {
     const ms = navigator.mediaSession;
     // iOS ignore les commandes enregistrées avant que la lecture ait vraiment démarré et affiche alors ses boutons
