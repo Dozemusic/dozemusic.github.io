@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.3";
+  const VERSION = "6.16.4";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2455,7 +2455,11 @@
     try { if (navigator.storage && navigator.storage.persist && navigator.storage.persisted && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
     let cache; try { cache = await caches.open(OFF_CACHE); } catch { return; }
     const missing = [];
-    for (const id of ids) { const o = offline[id]; let hit = null; try { hit = await cache.match(playable(o.t.audio_url)); } catch {} if (!hit) missing.push(id); }
+    for (const id of ids) {
+      const o = offline[id]; let hit = null; try { hit = await cache.match(playable(o.t.audio_url)); } catch {}
+      if (hit) { try { const b = await hit.blob(); if (!isAudioHead(new Uint8Array(await b.slice(0, 12).arrayBuffer()))) { await cache.delete(playable(o.t.audio_url)); hit = null; } } catch {} }   // copie abîmée : effacée
+      if (!hit) missing.push(id);
+    }
     let persisted = null; try { persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch {}
     const c = navigator.connection, frugal = c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ""));
     S.offCheck = { total: ids.length, missing, at: Date.now(), persisted, waiting: !navigator.onLine || frugal };
@@ -2479,6 +2483,8 @@
   }
   window.addEventListener("online", () => { if (S.offCheck && S.offCheck.missing.length) verifyOffline(); });
   setTimeout(() => verifyOffline(), 7000);
+  // Vrai fichier audio ? MP4/M4A (« ftyp »), MP3 (« ID3 » ou trame 0xFFEx), WAV (« RIFF »)
+  const isAudioHead = b => { const t = (i, s) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0)); return t(4, "ftyp") || t(0, "ID3") || t(0, "RIFF") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0); };
   const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " Go" : Math.max(1, Math.round(b / 1e6)) + " Mo";
   S.dl = {};
   async function downloadTrack(t, quiet, inPack) {
@@ -2489,13 +2495,12 @@
     S.dl[t.id] = 0; syncDl();
     try {
       const url = playable(t.audio_url);
-      let res = await fetch(url, { mode: "cors" }).catch(() => null);
-      const sid = (!res || !res.ok) && sunoIdOf(t);
-      if (sid) res = await fetch(SUNO_ALT + sid + ".m4a", { mode: "cors" });   // MP4 Suno fermé : copie du .m4a, rangée sous la même adresse
+      const res = await fetch(url, { mode: "cors" }).catch(() => null);
       if (!res || !res.ok) throw new Error("HTTP " + (res && res.status));
       const total = +res.headers.get("content-length") || 0, reader = res.body.getReader(), parts = []; let got = 0;
       for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (total) { S.dl[t.id] = got / total; syncDl(); } }
       const blob = new Blob(parts, { type: res.headers.get("content-type") || "audio/mp4" });
+      if (!isAudioHead(new Uint8Array(await blob.slice(0, 12).arrayBuffer()))) throw new Error("fichier illisible");   // jamais de fichier chiffré ou abîmé
       const cache = await caches.open(OFF_CACHE);
       await cache.put(url, new Response(blob, { headers: { "Content-Type": blob.type, "Content-Length": String(blob.size) } }));
       if (t.cover_url) { try { const c = await fetch(t.cover_url, { mode: "cors" }); if (c.ok) await cache.put(t.cover_url, c); } catch {} }
@@ -2959,8 +2964,6 @@
     if (S.baked && FX.ctx && !ORB.on && isIOS) fxTeardown();            // iPhone : la version pré-calculée se lit sans moteur Web Audio
     let nu = S.baked ? bk.url : playable(t.audio_url);
     // MP4 de Suno fermé ces derniers jours : on va directement au .m4a (sauf titre téléchargé, lu depuis sa copie locale)
-    const sid = !S.baked && !offline[t.id] && Date.now() - cdn1Dead < 3 * 864e5 && /cdn1\.suno\.ai\//.test(nu) && sunoIdOf(t);
-    if (sid) nu = SUNO_ALT + sid + ".m4a";
     if (FX.ctx && !corsOk(nu) && !/^blob:/.test(nu)) fxTeardown();       // lecture sans CORS : lecteur direct, sinon silence
     audio.src = nu;
     if (autoplay) { fxResume(); audio.play().catch(() => {}); }
@@ -3317,12 +3320,8 @@
   audio.addEventListener("error", () => {
     if (S.sigPlaying) return;
     // Secours Suno : MP4 refusé → .m4a avec CORS → .m4a en lecture directe ; ensuite seulement on passe au suivant.
-    const t = current(), sid = !audio.isExternal && !S.baked && sunoIdOf(t), alt = sid && SUNO_ALT + sid + ".m4a", src = audio.src;
-    if (alt && (src !== alt || (cfCors !== false && audio.el.crossOrigin))) {
-      if (src === alt) { cfCors = false; store.set("cfCors", false); }
-      if (FX.ctx && !corsOk(alt)) fxTeardown();
-      audio.src = alt; fxResume(); audio.play().catch(() => {}); return;
-    }
+    // (Le .m4a CloudFront de Suno est chiffré depuis décembre 2026 : inutilisable, on ne s'en sert plus.)
+    const t = current(), sid = !audio.isExternal && !S.baked && sunoIdOf(t);
     // Dernier recours : le robot DOZE (Supabase) copie le son dans le stockage DOZE et répare le titre pour tout le monde
     if (sid && cfg.supabaseUrl && !(S.copyTried ||= {})[sid]) {
       S.copyTried[sid] = 1; toast("Récupération du son de ce titre…");
@@ -3332,12 +3331,19 @@
           if (j && typeof j.url === "string" && /\/storage\/v1\/object\/public\/songs\//.test(j.url) && c && sunoIdOf(c) === sid) {
             c.audio_url = j.url; const o = byId(c.id); if (o) o.audio_url = j.url;
             audio.src = j.url; fxResume(); audio.play().catch(() => {}); toast("Son récupéré ✓");
-          } else if (c && sunoIdOf(c) === sid) { toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900); }
+          } else if (c && sunoIdOf(c) === sid) skipUnplayable();
         });
       return;
     }
-    if (audio.src) { toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900); }
+    if (audio.src) skipUnplayable();
   });
+  // Titre illisible : on passe au suivant, mais après 3 échecs d'affilée on s'arrête et on explique (pas de boucle sans fin)
+  function skipUnplayable() {
+    S.failRun = (S.failRun || 0) + 1;
+    if (S.failRun >= 3) { S.failRun = 0; pauseByUser(); toast("Suno bloque la lecture de ses sons en ce moment. Tes titres téléchargés restent écoutables dans ta Bibliothèque."); return; }
+    toast("Ce titre ne se lit pas pour le moment (Suno ne le sert plus). Passage au suivant."); setTimeout(() => next(true), 900);
+  }
+  audio.addEventListener("playing", () => { S.failRun = 0; });
   audio.addEventListener("playing", () => {
     if (!String(audio.src).startsWith(SUNO_ALT)) return;
     if (Date.now() - cdn1Dead > 864e5) { cdn1Dead = Date.now(); store.set("cdn1Dead", cdn1Dead); }

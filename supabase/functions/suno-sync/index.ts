@@ -111,6 +111,11 @@ async function playable(id: string): Promise<boolean> {
   catch { return false; }
 }
 
+// Vrai fichier audio ? MP4/M4A (boîte « ftyp »), MP3 (« ID3 » ou trame 0xFFEx), WAV (« RIFF »).
+function isAudio(b: Uint8Array): boolean {
+  const t = (i: number, s: string) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
+  return t(4, "ftyp") || t(0, "ID3") || t(0, "RIFF") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+}
 // Toutes les adresses audio candidates d'une chanson : celles trouvées dans la page Suno (même signées), le .m4a
 // CloudFront, puis les anciens fichiers cdn1. Suno a fermé cdn1 fin novembre 2026 (403).
 function urlsIn(o: any, out: string[] = [], depth = 0): string[] {
@@ -144,6 +149,7 @@ async function copyAudio(id: string, s: any): Promise<string | null> {
       if (!a.ok) { await a.body?.cancel(); continue; }
       const buf = new Uint8Array(await a.arrayBuffer());
       if (buf.length < 50_000 || buf.length > 15_000_000) continue;
+      if (!isAudio(buf)) continue;   // fichier chiffré ou illisible (cas du .m4a CloudFront de Suno depuis déc. 2026) : jamais stocké
       const ext = /\.mp3(\?|$)/i.test(u) ? "mp3" : "m4a", type = ext === "mp3" ? "audio/mpeg" : "audio/mp4";
       const path = `audio/suno-${id}.${ext}`;
       const up = await fetch(`${URL_DB}/storage/v1/object/songs/${path}`, { method: "POST",
@@ -199,6 +205,23 @@ Deno.serve(async (req) => {
     const url = await copyAudio(id, s);
     if (url) await healTrack(id, url);
     return url ? json({ url }) : json({ error: "nosound" }, 404);
+  }
+  // Annulation : ?revert=1 remet l'adresse Suno d'origine aux titres copiés par erreur (fichiers chiffrés) et efface ces copies
+  if (qs.get("revert")) {
+    const rows = await (await db("tracks?select=id,suno_id,audio_url&audio_url=like.*/songs/audio/suno-*")).json();
+    if (!Array.isArray(rows)) return json({ error: "lecture impossible" }, 500);
+    let fixed = 0; const paths: string[] = [];
+    for (const r of rows) {
+      if (!r.suno_id) continue;
+      const ok = await db(`tracks?id=eq.${r.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ audio_url: `https://cdn1.suno.ai/${r.suno_id}.mp4` }) });
+      if (ok.ok) { fixed++; paths.push(String(r.audio_url).split("/public/songs/")[1]); }
+    }
+    let removed = 0;
+    for (let i = 0; i < paths.length; i += 50) {
+      const del = await fetch(`${URL_DB}/storage/v1/object/songs`, { method: "DELETE", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: paths.slice(i, i + 50) }) });
+      if (del.ok) { const j = await del.json().catch(() => []); removed += Array.isArray(j) ? j.length : 0; }
+    }
+    return json({ fixed, removed });
   }
   // Diagnostic : ?probe=<idSuno> → ce que répond chaque adresse audio, vue depuis le serveur Supabase
   const probe = qs.get("probe");
