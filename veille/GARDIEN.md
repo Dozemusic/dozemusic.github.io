@@ -43,4 +43,5 @@ Règles du gardien :
 ## Historique des incidents
 
 - 2026-12-01 — R1 : Suno refuse ses MP4 (403) ; tous les titres Suno muets sauf téléchargés. Secours .m4a (6.16.2) refusé aussi sur iPhone. Mise à l'abri du catalogue préparée (6.16.3), en attente du redéploiement de suno-sync. Leçon : aucun titre ne doit dépendre d'un seul serveur extérieur.
+- 2026-12-01 (soir) — R1 résolu : suno-sync redéployé par le robot (API de gestion Supabase, clé à durée limitée créée par Charles, droits « Edge Functions » seulement). Diagnostic : Suno refuse cdn1 (MP4 et MP3 → 403) mais accepte le .m4a CloudFront depuis le serveur. Migration : 55 titres copiés dans le stockage DOZE, puis 5 nouvelles chansons synchronisées : 60/60 titres à l'abri. Stockage utilisé ≈ 60 × 4 Mo sur 1 Go : surveiller R4.
 - 2026-12-01 — Ouverture lente (page blanche jusqu'à 3 s) : corrigé en 6.16.3 (page servie depuis le téléphone).
