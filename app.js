@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.16.5";
+  const VERSION = "6.16.6";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -181,7 +181,8 @@
       const r = document.querySelector(".np-art").getBoundingClientRect();
       Object.assign(h.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
       h.classList.remove("docked");
-    } else { h.removeAttribute("style"); h.classList.add("docked"); }
+    } else if (h.dataset.kind === "suno") { h.removeAttribute("style"); h.classList.remove("docked"); h.classList.add("tucked"); }
+    else { h.removeAttribute("style"); h.classList.remove("tucked"); h.classList.add("docked"); }
   }
   addEventListener("resize", placeExt);
   const audio = new Player(media);

@@ -52,3 +52,4 @@
 | 2026-12-01 | Charles : « fais-le toi-même » | suno-sync redéployé par le robot (clé Supabase limitée aux Edge Functions, 7 jours) ; diagnostic : seul le .m4a de Suno est accepté ; 55 titres copiés dans le stockage DOZE + 5 nouveaux synchronisés (60/60 à l'abri) ; pages de partage et sitemap régénérés | — |
 | 2026-12-01 | Charles : « pas de son » après la copie | Analyse : le .m4a de Suno est chiffré, copies illisibles. Annulation (60 adresses remises, 60 copies effacées) ; contrôle de l'en-tête audio avant tout stockage (robot et appli) ; arrêt après 3 titres illisibles d'affilée | 6.16.4 |
 | 2026-12-01 | Charles : « trouve une solution » | Lecteur officiel de Suno intégré (page embed) quand la lecture directe est refusée ; les titres suivants y vont directement ; déchiffrement exclu | 6.16.5 |
+| 2026-12-01 | Charles : « on voit deux lecteurs » | Lecteur Suno caché hors du plein écran (le son continue) : plus de vignette flottante | 6.16.6 |
