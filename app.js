@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.17.1";
+  const VERSION = "6.18.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -251,6 +251,57 @@
   const sunoCover = id => `https://cdn2.suno.ai/image_large_${id}.jpeg`;
 
   // ---------- données ----------
+  // ---------- Studio IA : publier une chanson générée directement dans DOZE ----------
+  // La chanson est générée par l'assistant DOZE (style + idée), puis l'admin dépose le fichier ici : DOZE l'héberge
+  // dans son propre stockage et l'ajoute au catalogue. Son DOZE complet dès la première seconde, indépendant de Suno.
+  const GENRES = ["Drill", "Afro", "Coupé-décalé", "Rumba", "Gospel", "Zouk", "Afrobeats", "Rap", "Amapiano", "Ndombolo"];
+  function openStudio() {
+    if (!sb || !adminKey) { toast("Réservé à l'administrateur."); return; }
+    const me = (S.profile && S.profile.username) || "LA MEUTE";
+    const ov = document.createElement("div"); ov.className = "import-ov"; ov.id = "studio-ov";
+    ov.innerHTML = `<div class="import-box">
+      <button class="import-x" type="button" aria-label="Fermer">×</button>
+      <h2>✨ Créer une chanson</h2>
+      <p class="import-help">Demande une chanson à l'assistant DOZE (un style + une idée ou des paroles) : il te la génère et te l'envoie. Dépose le fichier ici, remplis la fiche, et la chanson naît dans DOZE — son complet, égaliseur et Orbite, sans Suno.</p>
+      <label class="studio-drop"><input id="st-file" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a"><span id="st-file-lbl">🎵 Choisir le fichier audio</span></label>
+      <div class="field"><label for="st-title">Titre</label><input id="st-title" maxlength="120" placeholder="Titre de la chanson"></div>
+      <div class="field"><label for="st-artist">Artiste</label><input id="st-artist" maxlength="80" value="${esc(me)}"></div>
+      <div class="field"><label>Style</label><div class="chips" id="st-genres">${GENRES.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div></div>
+      <div class="field"><label for="st-lyrics">Paroles (facultatif)</label><textarea id="st-lyrics" rows="4" placeholder="Colle les paroles pour l'affichage karaoké (facultatif)"></textarea></div>
+      <label class="studio-drop small"><input id="st-cover" type="file" accept="image/*"><span id="st-cover-lbl">🖼️ Pochette (facultatif)</span></label>
+      <div class="import-foot"><span id="st-msg"></span><button class="btn btn-gold" id="st-go" type="button" disabled>Publier dans DOZE</button></div>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelector(".import-x").onclick = close;
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    let genre = "";
+    ov.querySelector("#st-genres").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; genre = b.dataset.g; ov.querySelectorAll("[data-g]").forEach(x => x.classList.toggle("is-on", x === b)); };
+    const file = () => $("st-file").files[0], check = () => { $("st-go").disabled = !(file() && $("st-title").value.trim() && $("st-artist").value.trim()); };
+    $("st-file").onchange = () => { const f = file(); if (f) { $("st-file-lbl").textContent = "🎵 " + f.name; if (!$("st-title").value) $("st-title").value = f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s*\(\d+\)$/, ""); } check(); };
+    $("st-cover").onchange = () => { const c = $("st-cover").files[0]; if (c) $("st-cover-lbl").textContent = "🖼️ " + c.name; };
+    $("st-title").oninput = $("st-artist").oninput = check;
+    $("st-go").onclick = async () => {
+      const go = $("st-go"); go.disabled = true; const m = $("st-msg"); m.textContent = "Envoi…";
+      try {
+        const f = file(), ext = (f.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase(), id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "");
+        const path = `audio/studio-${id}.${ext}`;
+        const up = await sb.storage.from("songs").upload(path, f, { contentType: f.type || "audio/mpeg", upsert: true });
+        if (up.error) throw up.error;
+        const url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+        let cover = null; const cf = $("st-cover").files[0];
+        if (cf) { const cp = `covers/studio-${id}.${(cf.name.match(/\.([a-z0-9]+)$/i) || [, "jpg"])[1].toLowerCase()}`; const cu = await sb.storage.from("songs").upload(cp, cf, { contentType: cf.type, upsert: true }); if (!cu.error) cover = sb.storage.from("songs").getPublicUrl(cp).data.publicUrl; }
+        const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?addtrack`, { method: "POST",
+          headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ url, title: $("st-title").value.trim(), artist: $("st-artist").value.trim(), genre: genre || null, lyrics: $("st-lyrics").value.trim() || null, cover, made_with: "DOZE Studio IA", key: adminKey }) });
+        const j = await resp.json().catch(() => null);
+        if (!j || !j.ok) throw new Error(j && j.error || "échec");
+        toast("🎉 « " + $("st-title").value.trim() + " » est dans DOZE, avec le son complet !");
+        await load(); close();
+      } catch (err) { console.warn(err); m.textContent = "Échec : " + (err.message || err); go.disabled = false; }
+    };
+  }
+
   // ---------- Import groupé des vrais fichiers Suno (administrateur) ----------
   // Suno chiffre son flux depuis déc. 2026 : la seule façon de retrouver le son DOZE complet (égaliseur, Orbite,
   // hors ligne) est d'héberger les fichiers d'origine. L'admin télécharge ses MP3 depuis son compte Suno et les dépose
@@ -601,7 +652,7 @@
     },
     compte() {
       const p = S.profile, u = S.user;
-      const adminStrip = adminKey ? `<div class="admin-strip"><button class="acc-card acc-admin" type="button" data-import-suno><b>🎵 Remplacer les sons (admin)</b><span>Envoie tes fichiers Suno (MP3/WAV) : DOZE les range sur les bons titres et rend l'égaliseur et Orbite.</span></button></div>` : "";
+      const adminStrip = adminKey ? `<div class="admin-strip"><button class="acc-card acc-admin acc-studio" type="button" data-studio><b>✨ Créer une chanson (Studio IA)</b><span>Publie une chanson générée directement dans DOZE : son complet, égaliseur et Orbite, sans Suno.</span></button><button class="acc-card acc-admin" type="button" data-import-suno><b>🎵 Remplacer les sons (admin)</b><span>Envoie tes fichiers Suno (MP3/WAV) : DOZE les range sur les bons titres et rend l'égaliseur et Orbite.</span></button></div>` : "";
       if (u) return mobileBrand + adminStrip + `<div class="acc">
         <div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg,#2E4A8C,#0F121B 80%)"></div>
           <div class="acc-avatar">${esc(((p && p.username) || u.email || "?")[0].toUpperCase())}</div>
@@ -784,6 +835,7 @@
 
   // ---------- clics dans les vues ----------
   $("view").addEventListener("click", e => {
+    if (e.target.closest("[data-studio]")) { openStudio(); return; }
     if (e.target.closest("[data-import-suno]")) { openSunoImport(); return; }
     const like = e.target.closest("[data-like]"); if (like) { toggleFav(like.dataset.like); return; }
     if (e.target.closest("[data-newlist]")) { newList(); return; }

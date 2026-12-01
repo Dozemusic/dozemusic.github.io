@@ -40,6 +40,9 @@ Règles du gardien :
 | R13 | Cache du téléphone vidé, téléchargements perdus | « X/Y disponibles » | Récupération automatique (6.16.0) | Automatique |
 | R14 | Perte d'accès du robot à GitHub (push refusé) | push refusé | Le dire clairement dans le compte rendu, ne jamais forcer ; garder le travail dans un commit local | Robot |
 
+## Cap produit (1er déc. 2026)
+Pour ne plus jamais dépendre d'un tiers (leçon de la coupure Suno), DOZE devient un **studio** : on génère la musique et on l'héberge soi-même. Démarré en 6.18.0 (écran « Créer », endpoint suno-sync?addtrack). Étape suivante : génération directement dans l'appli via une API de création musicale (clé à fournir par Charles) ; en attendant, l'assistant DOZE génère sur demande et l'admin publie le fichier via « Créer ».
+
 ## Historique des incidents
 
 - 2026-12-01 — R1 : Suno refuse ses MP4 (403) ; tous les titres Suno muets sauf téléchargés. Secours .m4a (6.16.2) refusé aussi sur iPhone. Mise à l'abri du catalogue préparée (6.16.3), en attente du redéploiement de suno-sync. Leçon : aucun titre ne doit dépendre d'un seul serveur extérieur.
