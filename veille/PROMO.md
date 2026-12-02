@@ -46,3 +46,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **Facebook (conseil d'installation)**
 > Astuce DOZE : installe l'appli sur ton écran d'accueil (Partager › « Sur l'écran d'accueil » sur iPhone, ou « Installer l'appli » sur Android). Tes téléchargements sont mieux protégés contre l'effacement automatique du téléphone. 👉 https://dozemusic.github.io/
+
+## 2 décembre 2026
+
+**WhatsApp**
+> 🎶 Nouveau sur DOZE : un Studio pour créer tes chansons par IA, dans ton style, et les publier direct. Gratuit, sans pub, et tout le monde peut les écouter. 👉 https://dozemusic.github.io/
+
+**TikTok (démo du Studio : idée → chanson)**
+> J'écris un style + deux lignes, et DOZE me sort une chanson 🎤 Afro, drill, coupé-décalé… Fait pour les créateurs. #musiqueia #studio #civ #suno
+
+**Facebook**
+> Sur les autres applis : des pubs toutes les deux chansons et des fils vidéo qu'on n'a pas demandés. Sur DOZE : juste ta musique, gratuite et sans pub. Et bientôt, ton propre studio IA pour créer tes sons. 👉 https://dozemusic.github.io/

@@ -45,8 +45,8 @@ if tracks:
     hosts = Counter(re.sub(r"^https://([^/]+)/.*", r"\1", t["audio_url"]) for t in tracks)
     ext = sum(n for h, n in hosts.items() if "supabase.co" not in h)
     share = ext / len(tracks)
-    note("PANNE" if share > .5 else "ATTENTION" if share > .1 else "OK", "DEPENDANCE",
-         f"{ext}/{len(tracks)} titres lus chez un tiers ({', '.join(f'{h} {n}' for h, n in hosts.most_common())}) — à l'abri dans le stockage DOZE : {len(tracks) - ext}")
+    note("ATTENTION" if share > .1 else "OK", "DEPENDANCE",
+         f"{ext}/{len(tracks)} titres encore chez Suno (lecture via le lecteur officiel Suno en attendant) ; à l'abri dans le stockage DOZE : {len(tracks) - ext}. Indépendance = réimporter les fichiers d'origine (Studio / Remplacer les sons)")
     last = datetime.fromisoformat(tracks[0]["created_at"].replace("Z", "+00:00")); age = (datetime.now(timezone.utc) - last).days
     note("ATTENTION" if age >= 3 else "OK", "NOUVEAUTES", f"dernier titre ajouté il y a {age} jour(s) (« {tracks[0]['title']} »)")
 
@@ -57,7 +57,9 @@ if sid:
         j = get(f"{URL}/functions/v1/suno-sync?probe={sid}", "POST", timeout=120)
         if isinstance(j, dict) and "tests" in j:
             ok = [x for x in j["tests"] if x.get("status") in (200, 206)]
-            note("OK" if ok else "PANNE", "SUNO", f"vu du serveur DOZE : {len(ok)}/{len(j['tests'])} adresses audio acceptées par Suno" + (f" ({ok[0]['url']})" if ok else " — Suno refuse tout : envoi des fichiers nécessaire"))
+            # Un .m4a CloudFront accepté ne veut rien dire : il est chiffré (muet). On ne migre jamais ça.
+            usable = [x for x in ok if "cloudfront.net" not in x.get("url", "")]
+            note("ATTENTION", "SUNO", f"Suno refuse ses MP4/MP3 ; le .m4a accepté est chiffré (inutilisable). Lecture via le lecteur officiel Suno ; indépendance réelle par l'import des fichiers d'origine (Studio/Remplacer les sons). Migration auto désactivée." if not usable else f"{len(usable)} adresse(s) audio réellement exploitable(s)")
         else:
             note("ATTENTION", "ROBOT", "suno-sync répond avec l'ancienne version (pas de diagnostic) : redéploiement à faire par Charles")
     except Exception as e: note("PANNE", "ROBOT", f"suno-sync ne répond pas : {e}")

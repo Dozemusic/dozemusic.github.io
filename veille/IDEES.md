@@ -63,6 +63,13 @@ DOZE fait déjà : passages illimités, retour en arrière et historique, file d
 - [ ] (P2) « Rejouer un titre écouté plus tôt » : historique de la session accessible depuis le lecteur (onglet « Déjà écoutés ») — Spotify GB
 - [ ] (P3) Option « Ne jamais démarrer la musique toute seule » (au branchement Bluetooth ou à l'ouverture) — Apple Music FR
 
+## Veille du 2 décembre 2026 (avis App Store : Spotify FR, YouTube Music US, Audiomack US ; Boomplay TZ vide)
+Plaintes : YouTube Music US (34 avis négatifs/50) : impossible de choisir combien de titres jouer, on force un « mix infini » ; dernière mise à jour déroutante (pochettes rognées) ; 2 pubs après 1 titre ; lecture hors appli payante. Spotify FR : un fil vidéo « façon TikTok » imposé dans l'appli musicale, pubs trop nombreuses (2 min de pub pour 2 min de musique), titres téléchargés qui sautent en voiture. Audiomack US : moitié de la bibliothèque injouable sans premium, hors ligne bloqué.
+DOZE fait déjà : pas de mix imposé, zéro pub, pas de fil vidéo parasite, hors ligne vérifié.
+
+- [ ] (P2) Garder DOZE strictement musical : jamais de fil vidéo type réseau social imposé (rester fidèle à la promesse) — Spotify FR
+- [ ] (P3) Choix clair du nombre de titres / « juste cette liste, puis stop » bien visible (déjà via Lecture automatique, à renforcer) — YouTube Music US
+
 ## Son (voir SON.md)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)

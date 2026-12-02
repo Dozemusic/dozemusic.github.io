@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.18.1";
+  const VERSION = "6.18.2";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -282,6 +282,7 @@
       <h2>✨ Créer une chanson</h2>
       <p class="import-help">Demande une chanson à l'assistant DOZE (un style + une idée ou des paroles) : il te la génère et te l'envoie. Dépose le fichier ici, remplis la fiche, et la chanson naît dans DOZE — son complet, égaliseur et Orbite, sans Suno.</p>
       <label class="studio-drop"><input id="st-file" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a"><span id="st-file-lbl">🎵 Choisir le fichier audio</span></label>
+      <div class="field"><label for="st-url">…ou colle le lien de la chanson (celui envoyé par l'assistant DOZE)</label><input id="st-url" type="url" placeholder="https://…/chanson.mp3"></div>
       <div class="field"><label for="st-title">Titre</label><input id="st-title" maxlength="120" placeholder="Titre de la chanson"></div>
       <div class="field"><label for="st-artist">Artiste</label><input id="st-artist" maxlength="80" value="${esc(me)}"></div>
       <div class="field"><label>Style</label><div class="chips" id="st-genres">${GENRES.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div></div>
@@ -298,7 +299,8 @@
     ov.addEventListener("click", e => { if (e.target === ov) close(); });
     let genre = "";
     ov.querySelector("#st-genres").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; genre = b.dataset.g; ov.querySelectorAll("[data-g]").forEach(x => x.classList.toggle("is-on", x === b)); };
-    const file = () => $("st-file").files[0], check = () => { $("st-go").disabled = !(file() && $("st-title").value.trim() && $("st-artist").value.trim()); };
+    const file = () => $("st-file").files[0], srcUrl = () => $("st-url").value.trim();
+    const check = () => { $("st-go").disabled = !((file() || /^https:\/\//.test(srcUrl())) && $("st-title").value.trim() && $("st-artist").value.trim()); };
     $("st-file").onchange = () => { const f = file(); if (f) { $("st-file-lbl").textContent = "🎵 " + f.name; if (!$("st-title").value) $("st-title").value = f.name.replace(/\.[a-z0-9]+$/i, "").replace(/\s*\(\d+\)$/, ""); } check(); };
     $("st-cover").onchange = () => { const c = $("st-cover").files[0]; if (c) $("st-cover-lbl").textContent = "🖼️ " + c.name; };
     let refUrl = null;
@@ -320,15 +322,20 @@
         note.querySelector("[data-copy-ref]").onclick = () => { navigator.clipboard.writeText(refUrl).then(() => toast("Lien de l'inspiration copié"), () => toast(refUrl)); };
       } catch (err) { console.warn(err); note.textContent = "Envoi impossible : " + (err.message || err); }
     };
-    $("st-title").oninput = $("st-artist").oninput = check;
+    $("st-title").oninput = $("st-artist").oninput = $("st-url").oninput = check;
+    $("st-url").oninput = () => { if (srcUrl() && !$("st-title").value) { const n = srcUrl().split("/").pop().replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim(); if (n) $("st-title").value = decodeURIComponent(n).slice(0, 120); } check(); };
     $("st-go").onclick = async () => {
       const go = $("st-go"); go.disabled = true; const m = $("st-msg"); m.textContent = "Envoi…";
       try {
-        const f = file(), ext = (f.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase(), id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "");
-        const path = `audio/studio-${id}.${ext}`;
-        const up = await sb.storage.from("songs").upload(path, f, { contentType: f.type || "audio/mpeg", upsert: true });
-        if (up.error) throw up.error;
-        const url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+        const f = file(), id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "");
+        let url;
+        if (f) {
+          const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase();
+          const path = `audio/studio-${id}.${ext}`;
+          const up = await sb.storage.from("songs").upload(path, f, { contentType: f.type || "audio/mpeg", upsert: true });
+          if (up.error) throw up.error;
+          url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+        } else { url = srcUrl(); }   // lien direct : le serveur DOZE va chercher le fichier et l'héberge lui-même
         let cover = null; const cf = $("st-cover").files[0];
         if (cf) { const cp = `covers/studio-${id}.${(cf.name.match(/\.([a-z0-9]+)$/i) || [, "jpg"])[1].toLowerCase()}`; const cu = await sb.storage.from("songs").upload(cp, cf, { contentType: cf.type, upsert: true }); if (!cu.error) cover = sb.storage.from("songs").getPublicUrl(cp).data.publicUrl; }
         const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?addtrack`, { method: "POST",
