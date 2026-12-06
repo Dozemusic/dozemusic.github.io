@@ -57,3 +57,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **Facebook**
 > Sur les autres applis : des pubs toutes les deux chansons et des fils vidéo qu'on n'a pas demandés. Sur DOZE : juste ta musique, gratuite et sans pub. Et bientôt, ton propre studio IA pour créer tes sons. 👉 https://dozemusic.github.io/
+
+
+## 6 décembre 2026
+**WhatsApp**
+> Pas de version gratuite en Afrique chez certains ? Sur DOZE, c'est gratuit partout, sans compte et sans pub. Tes sons téléchargés restent à toi. 🎧 https://dozemusic.github.io/
+
+**Facebook**
+> Marre des pubs de paris sportifs entre deux chansons ? DOZE : zéro pub, paroles gratuites, répétition illimitée. Juste la musique. https://dozemusic.github.io/
+
+**TikTok**
+> POV : ton appli musique te met 2 pubs après 1 son 😤 → DOZE : 0 pub, gratuit en Afrique 🌍 #musique #civ #sanspub #doze

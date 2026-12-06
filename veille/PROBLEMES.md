@@ -47,6 +47,7 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
   4. Limite connue, non corrigeable par DOZE : bogue WebKit 261858 (https://bugs.webkit.org/show_bug.cgi?id=261858, iOS 16 et 17, toujours ouvert) : dans l'appli installée sur l'écran d'accueil, les boutons de l'écran verrouillé peuvent ne pas répondre du tout, alors qu'ils marchent dans Safari. Si le problème persiste, tester DOZE ouvert dans Safari et noter la version d'iOS.
   5. Limite : les titres des Tendances passent par le lecteur SoundCloud ou YouTube (iframe). C'est alors ce lecteur qui pilote l'écran verrouillé, pas DOZE. Piste suivante : signaler ces titres dans le lecteur, ou proposer de rester sur les titres DOZE quand l'écran est verrouillé.
   6. Le moteur Web Audio (égaliseur, Orbite) est déjà coupé par défaut sur iPhone, parce qu'il s'arrête à l'écran verrouillé.
+  8. 6 déc. (robot) : le bogue WebKit 261858 est toujours « NEW » (aucune correction). Bogues voisins sur iOS 26 : 295518 (le son d'une appli installée ne repart pas à la réouverture, encore en iOS 26.1) et un fil Apple (thread 852546) où la carte « À l'écoute » d'une appli web ouvre une AUTRE appli installée (iOS 26.7.1). Rien à corriger côté DOZE ; si Charles constate ces symptômes, le contournement reste d'utiliser DOZE dans Safari plutôt que depuis l'icône. Sources : https://bugs.webkit.org/show_bug.cgi?id=261858 , https://bugs.webkit.org/show_bug.cgi?id=295518 , https://developer.apple.com/forums/thread/852546
   7. 29 nov. (robot) : suivi du bogue WebKit 261858. La recherche n'a trouvé aucune trace de correction ; le bogue voisin 229068 (boutons précédent / suivant inversés dans « À l'écoute ») est corrigé depuis 2021 (https://bugs.webkit.org/show_bug.cgi?id=229068). Rien de nouveau à appliquer côté DOZE. Retour attendu de Charles sur iPhone réel (Safari, puis appli installée, avec la version d'iOS) pour savoir si la 6.5.2 suffit.
 
 - [ ] **Faire connaître DOZE automatiquement** — demandé par Charles le 27 novembre 2026.
@@ -57,5 +58,6 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
   - 29 nov. : pages de partage et sitemap régénérés (titres ajoutés ou retirés depuis la veille).
   - 30 nov. : pages de partage et sitemap régénérés.
   - 1er déc. : pages de partage et sitemap régénérés.
+  - 6 déc. : pages de partage et sitemap régénérés.
 
 - [corrigé v6.12.2] Signature radio inaudible sur iPhone → jouée sur le lecteur principal aux transitions (garde 9,5 s, reprise automatique du titre suivant).

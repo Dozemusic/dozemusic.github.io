@@ -70,7 +70,16 @@ DOZE fait déjà : pas de mix imposé, zéro pub, pas de fil vidéo parasite, ho
 - [ ] (P2) Garder DOZE strictement musical : jamais de fil vidéo type réseau social imposé (rester fidèle à la promesse) — Spotify FR
 - [ ] (P3) Choix clair du nombre de titres / « juste cette liste, puis stop » bien visible (déjà via Lecture automatique, à renforcer) — YouTube Music US
 
+
+## Veille du 6 décembre 2026 (avis App Store : Deezer SN, Deezer BE, Audiomack GH ; flux Spotify CI et Boomplay KE vides)
+Plaintes : Deezer SN : « pas de mode gratuit en Afrique » (ressenti comme une exclusion), pubs toutes les 2 chansons, téléchargements perdus à la fin de l'abonnement, erreur 401 à la connexion Google. Audiomack GH : 90 % de pubs (dont paris sportifs), pubs répétées pendant les téléchargements, pas de paroles, pas de répétition. Deezer BE : 80 % des titres réservés aux payants, paroles payantes, pas de dossiers pour ranger les playlists, CarPlay qui ne reprend pas, pas de Chromecast.
+DOZE fait déjà : gratuit en Afrique sans compte, zéro pub, téléchargements qui restent (vérifiés), paroles gratuites, répétition liste/titre.
+
+- [ ] (P2) Dossiers pour ranger ses playlists (ex. « Soirée », « Sport ») — Deezer BE
+- [ ] (P3) Diffusion vers une enceinte/TV (bouton Cast/AirPlay quand le navigateur le permet, Remote Playback API) — Deezer BE
+
 ## Son (voir SON.md)
+- [ ] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc.
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
 - [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable
