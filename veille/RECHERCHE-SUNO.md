@@ -21,3 +21,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-07 4 h | MP3/MP4 publics (2 titres) ; connecteur officiel | test HEAD ; outils de la session | **Rien de nouveau** : 403 ; connecteur absent |
 | 2026-12-07 5 h | MP3/MP4 publics (2 titres) ; connecteur officiel | test HEAD ; outils de la session | **Rien de nouveau** : 403 ; connecteur absent |
 | 2026-12-07 6 h | MP3/MP4 publics (2 titres) ; connecteur officiel | test HEAD ; outils de la session | **Rien de nouveau** : 403 ; connecteur absent |
+| 2026-12-07 7 h | Connecteur officiel Suno : ouvert à tous ? | notes de version Suno (suno.com/release-notes/suno-mcp-beta : bêta, accès anticipé) ; AlphaSignal (« live for all plans ») ; Music Business Worldwide | **À essayer** : sources en désaccord ; Charles peut tenter directement d'ajouter le connecteur (api.suno.com/mcp) sans attendre. MP3/MP4 publics toujours 403 |
