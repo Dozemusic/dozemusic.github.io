@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.18.2";
+  const VERSION = "6.18.3";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2569,6 +2569,7 @@
         <label class="set-row"><span><b>Radio DOZE automatique</b><small>À la fin de ta liste, DOZE enchaîne des titres proches (même artiste, même genre, pépites) au lieu de s'arrêter.</small></span><input type="checkbox" class="switch" data-set="radio" ${radioOn ? "checked" : ""}></label>
         <label class="set-row"><span><b>Voix DOZE</b><small>Une voix présente la Radio DOZE tous les 3 titres et introduit les dédicaces.</small></span><input type="checkbox" class="switch" data-set="voice" ${voiceOn ? "checked" : ""}></label>
         <label class="set-row"><span><b>Formes d'onde</b><small>Affiche l'onde réelle du morceau dans le lecteur. Calculée une seule fois par titre, puis partagée avec tous.</small></span><input type="checkbox" class="switch" data-set="wave" ${waveOn ? "checked" : ""}></label>
+        <label class="set-row"><span><b>Rappel pour les oreilles</b><small>Après 2 h d'écoute presque sans pause, DOZE te suggère une pause ou un son un peu plus bas (repère OMS : 40 h par semaine à volume modéré). La musique n'est jamais coupée.</small></span><input type="checkbox" class="switch" data-set="ear" ${earOn ? "checked" : ""}></label>
         <div class="set-row col"><span><b>Vitesse de lecture</b><small>Pour apprendre les paroles ou chanter dessus.</small></span>
           <div class="chips">${[.75, .9, 1, 1.1, 1.25].map(r => `<button class="chip${audio.playbackRate === r ? " is-on" : ""}" type="button" data-rate="${r}">${String(r).replace(".", ",")}×</button>`).join("")}</div></div>
         <div class="set-row"><span><b>Minuteur de sommeil</b><small>${S.sleepAt ? "Arrêt prévu dans " + Math.max(1, Math.ceil((S.sleepAt - Date.now()) / 60000)) + " min, avec un fondu doux." : S.sleepEnd ? "Arrêt à la fin de ce titre." : "Le son baisse doucement avant de s'arrêter."}</small></span><button class="btn" type="button" data-sleepmenu>Régler</button></div>`;
@@ -2627,6 +2628,7 @@
     if (s2.dataset.set === "halo") { FX.halo = s2.checked; store.set("halo", FX.halo); }
     if (s2.dataset.set === "voice") { voiceOn = s2.checked; store.set("voice", voiceOn); }
     if (s2.dataset.set === "radio") { radioOn = s2.checked; store.set("radio", radioOn); renderQueue(); }
+    if (s2.dataset.set === "ear") { earOn = s2.checked; store.set("ear", earOn); }
     if (s2.dataset.set === "wave") { waveOn = s2.checked; store.set("wave", waveOn); const c = current(); if (c) loadWave(c); }
     renderSheet();
   });
@@ -2905,6 +2907,16 @@
   let intentAt = 0, playingAt = 0;
   function pauseByUser() { intentAt = Date.now(); audio.pause(); }
   audio.addEventListener("timeupdate", () => { if (!audio.paused) playingAt = Date.now(); });
+  // ---------- Rappel pour les oreilles (norme OMS-UIT H.870 : 80 dBA × 40 h/semaine ; chaque +3 dB divise le temps par deux) ----------
+  // DOZE ne connaît pas le volume réel du téléphone : simple rappel après 2 h d'écoute quasi continue, jamais de coupure.
+  let earOn = store.get("ear", true), earSec = 0, earTick = 0;
+  audio.addEventListener("timeupdate", () => {
+    if (audio.paused) return;
+    const now = Date.now(), dt = earTick ? now - earTick : 0; earTick = now;
+    if (dt > 15 * 60000) earSec = 0;                       // pause de plus de 15 min : les oreilles se sont reposées
+    else earSec += Math.min(dt, 2000) / 1000;
+    if (earOn && earSec >= 7200) { earSec = 0; toast("🎧 2 h d'écoute : pense à une petite pause ou à baisser un peu le son. Tes oreilles te diront merci."); }
+  });
   (function resumeAfterCall() {
     const AS = navigator.audioSession; if (!AS) return;
     try { AS.type = "playback"; } catch {}

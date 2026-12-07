@@ -76,10 +76,10 @@ Plaintes : Deezer SN : « pas de mode gratuit en Afrique » (ressenti comme une 
 DOZE fait déjà : gratuit en Afrique sans compte, zéro pub, téléchargements qui restent (vérifiés), paroles gratuites, répétition liste/titre.
 
 - [ ] (P2) Dossiers pour ranger ses playlists (ex. « Soirée », « Sport ») — Deezer BE
-- [ ] (P3) Diffusion vers une enceinte/TV (bouton Cast/AirPlay quand le navigateur le permet, Remote Playback API) — Deezer BE
+- [x] (P3) Diffusion vers une enceinte/TV (bouton Cast/AirPlay quand le navigateur le permet, Remote Playback API) — Deezer BE — déjà présent (bouton « Sortie audio » : AirPlay et Remote Playback)
 
 ## Son (voir SON.md)
-- [ ] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc.
+- [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
 - [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable
