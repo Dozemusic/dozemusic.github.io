@@ -1,5 +1,5 @@
-// Version 6.19.0 : change le nom du cache à chaque version publiée.
-const CACHE = "ecrin-6.19.0";
+// Version 6.19.1 : change le nom du cache à chaque version publiée.
+const CACHE = "ecrin-6.19.1";
 const OFFLINE = "ecrin-offline-v1";   // chansons téléchargées : jamais effacées lors d'une mise à jour
 const LIBS = "ecrin-libs-v1";
 const WARM = "ecrin-warm-v1";        // fin des fichiers MP4 de Suno (leur sommaire « moov ») gardée d'avance pour démarrer vite         // bibliothèque Supabase et polices, pour démarrer sans connexion
@@ -48,6 +48,11 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Autres applis hébergées sur le même site (ex. /ntchan/) : jamais touchées par DOZE. Sans ce garde-fou, la page
+  // N'TCHAN était gardée à la place de l'accueil de DOZE (incident du 11 déc. 2026).
+  const scopePath = new URL(self.registration.scope).pathname;
+  const rel = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : url.pathname;
+  if (/^ntchan\//.test(rel)) return;
   // Fichiers versionnés (?v=…) : servis directement depuis le téléphone, ils ne changent jamais pour une version donnée.
   if (url.search.includes("v=") && /\.(js|css)$/.test(url.pathname)) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; })));
@@ -67,7 +72,7 @@ self.addEventListener("fetch", e => {
   if (tp) { e.respondWith(Response.redirect(new URL("../?t=" + tp[1], url).href, 302)); return; }
   // Ouverture de l'appli : la page gardée sur le téléphone s'affiche tout de suite (plus de page blanche en 3G/4G),
   // et la version en ligne est rapatriée en arrière-plan ; l'appli se met ensuite à jour seule (contrôle de version).
-  if (e.request.mode === "navigate") {
+  if (e.request.mode === "navigate" && (rel === "" || rel === "index.html")) {
     const net = fetch(e.request, { cache: "no-store" }).then(r => { if (r.ok) { const copy = r.clone(); return caches.open(CACHE).then(c => c.put("./", copy)).then(() => r, () => r); } return r; });
     e.waitUntil(net.catch(() => {}));
     e.respondWith((async () => {
