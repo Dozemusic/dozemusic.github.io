@@ -909,6 +909,9 @@ html, body, .main, .np { overflow-x: hidden; }
 .import-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .import-foot span { color: var(--muted); font-size: 13px; }
 .admin-strip { padding: 14px 16px 0; }
+.import-local { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.04); font-size: 14px; }
+.import-local p { margin: 0 0 10px; line-height: 1.45; }
+.import-local-st { margin-top: 8px; font-size: 13px; opacity: .85; }
 .import-progress { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; }
 .import-progress b { display: block; margin: 8px 0; }
 .import-bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }

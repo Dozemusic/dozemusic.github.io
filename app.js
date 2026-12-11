@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.18.3";
+  const VERSION = "6.19.0";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -365,6 +365,7 @@
       <p class="import-help">Sur Suno (ordinateur), télécharge tes chansons en MP3 (⋯ › Download › MP3 Audio). Dépose-les tous ici d'un coup : DOZE les reconnaît par leur nom et remet l'égaliseur et Orbite.</p>
       <label class="import-drop"><input id="import-files" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" multiple>
         <span>📂 Choisir mes fichiers</span></label>
+      <div id="import-local" class="import-local" hidden></div>
       <div id="import-list" class="import-list"></div>
       <div class="import-foot"><span id="import-count"></span><button class="btn btn-gold" id="import-go" type="button" disabled>Envoyer</button></div>
       <div id="import-progress" class="import-progress"></div>
@@ -380,6 +381,49 @@
     const close = () => { ov.remove(); };
     ov.querySelector(".import-x").onclick = close;
     ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    // Envoi d'un son dans le stockage DOZE puis réparation du titre (clé admin vérifiée côté serveur)
+    const sendAudio = async (tid, blob, ext, type) => {
+      const path = `audio/repl-${tid}-${Date.now()}.${ext}`;
+      const up = await sb.storage.from("songs").upload(path, blob, { contentType: type, upsert: true });
+      if (up.error) throw up.error;
+      const url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
+      const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?setaudio`, { method: "POST",
+        headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: tid, url, key: adminKey }) });
+      const j = await resp.json().catch(() => null);
+      if (!j || !j.ok) throw new Error(j && j.error || "échec");
+      const t = byId(tid); if (t) t.audio_url = url;
+    };
+    // Sons déjà téléchargés sur CE téléphone (copies d'avant la fermeture de Suno, intactes) : on les met à l'abri
+    // dans le stockage DOZE pour que tout le monde retrouve le son DOZE complet. Chaque copie est vérifiée (en-tête audio).
+    const localBox = ov.querySelector("#import-local");
+    const paintLocal = () => {
+      const ids = remaining().filter(t => offline[t.id]).map(t => t.id);
+      localBox.hidden = !ids.length || !("caches" in window);
+      if (localBox.hidden) return;
+      localBox.innerHTML = `<p><b>📱 ${plural(ids.length, "son")} téléchargé${ids.length > 1 ? "s" : ""} sur ce téléphone</b> encore chez Suno. Mets-les à l'abri dans DOZE : ils retrouvent l'égaliseur, Orbite et la lecture pour tout le monde.</p>
+        <button class="btn btn-gold" type="button" id="import-local-go">${ids.length > 1 ? `Mettre à l'abri ces ${ids.length} sons` : "Mettre ce son à l'abri"}</button><div id="import-local-st" class="import-local-st"></div>`;
+      ov.querySelector("#import-local-go").onclick = async e => {
+        const b = e.currentTarget, st = ov.querySelector("#import-local-st"); b.disabled = true;
+        let cache; try { cache = await caches.open(OFF_CACHE); } catch { st.textContent = "Stockage du téléphone inaccessible."; return; }
+        let done = 0, fail = 0;
+        for (const id of ids) {
+          const o = offline[id]; st.textContent = `⏳ ${done + fail + 1} / ${ids.length} : ${o.t.title || ""}`;
+          try {
+            const hit = await cache.match(playable(o.t.audio_url)); if (!hit) throw new Error("copie absente");
+            const blob = await hit.blob();
+            if (!isAudioHead(new Uint8Array(await blob.slice(0, 12).arrayBuffer()))) throw new Error("copie illisible");
+            const mp4 = /\.(mp4|m4a)(\?|$)/i.test(playable(o.t.audio_url));
+            await sendAudio(id, blob, mp4 ? "mp4" : "mp3", blob.type && blob.type.startsWith("audio") ? blob.type : (mp4 ? "audio/mp4" : "audio/mpeg"));
+            done++;
+          } catch (err) { console.warn(err); fail++; }
+        }
+        st.textContent = `✅ ${plural(done, "son")} mis à l'abri${fail ? ` · ${fail} en échec (copie absente ou abîmée)` : ""}.`;
+        toast(`${plural(done, "son")} remis en son DOZE complet.`);
+        if (done) { await load(); paintProgress(); paintLocal(); }
+      };
+    };
+    paintLocal();
     let rows = [];
     const normName = s => norm(String(s).replace(/\.[a-z0-9]+$/i, "").replace(/\s*\(\d+\)$/, "").replace(/[_-]+/g, " "));
     const paint = () => {
@@ -411,16 +455,7 @@
         const st = $("import-st-" + i); st.textContent = "⏳";
         try {
           const ext = (r.file.name.match(/\.([a-z0-9]+)$/i) || [, "mp3"])[1].toLowerCase();
-          const path = `audio/repl-${r.tid}-${Date.now()}.${ext}`;
-          const up = await sb.storage.from("songs").upload(path, r.file, { contentType: r.file.type || "audio/mpeg", upsert: true });
-          if (up.error) throw up.error;
-          const url = sb.storage.from("songs").getPublicUrl(path).data.publicUrl;
-          const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/suno-sync?setaudio`, { method: "POST",
-            headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" },
-            body: JSON.stringify({ id: r.tid, url, key: adminKey }) });
-          const j = await resp.json().catch(() => null);
-          if (!j || !j.ok) throw new Error(j && j.error || "échec");
-          const t = byId(r.tid); if (t) t.audio_url = url;
+          await sendAudio(r.tid, r.file, ext, r.file.type || "audio/mpeg");
           st.textContent = "✅"; done++;
         } catch (err) { console.warn(err); st.textContent = "❌"; fail++; }
       }
