@@ -68,3 +68,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > POV : ton appli musique te met 2 pubs après 1 son 😤 → DOZE : 0 pub, gratuit en Afrique 🌍 #musique #civ #sanspub #doze
+
+
+## 12 décembre 2026
+**WhatsApp**
+> Ton vieil iPhone n'est plus accepté par certaines applis musique ? DOZE marche directement dans le navigateur, même sur les anciens téléphones. Gratuit, sans pub. 🎶 https://dozemusic.github.io/
+
+**Facebook**
+> « Mes titres téléchargés ont disparu »… Sur DOZE, chaque téléchargement est vérifié et récupéré tout seul. Et zéro pub, jamais. https://dozemusic.github.io/
+
+**TikTok**
+> Une pub toutes les 2 chansons ? Pas sur DOZE 😌 Musique gratuite, sans pub, même sur un vieux téléphone. #musique #sanspub #afro #doze

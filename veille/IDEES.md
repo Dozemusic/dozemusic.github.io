@@ -78,9 +78,17 @@ DOZE fait déjà : gratuit en Afrique sans compte, zéro pub, téléchargements 
 - [ ] (P2) Dossiers pour ranger ses playlists (ex. « Soirée », « Sport ») — Deezer BE
 - [x] (P3) Diffusion vers une enceinte/TV (bouton Cast/AirPlay quand le navigateur le permet, Remote Playback API) — Deezer BE — déjà présent (bouton « Sortie audio » : AirPlay et Remote Playback)
 
+
+## Veille du 12 décembre 2026 (avis App Store : Spotify ZA, Audiomack KE, Deezer CA, SoundCloud FR ; YouTube Music CM vide)
+Plaintes : Spotify ZA : pubs toutes les 2 chansons, appli qui plante depuis la mise à jour iOS, formule duo supprimée. Audiomack KE : « un puits de pubs ». Deezer CA : titres téléchargés qui ne sont plus disponibles hors ligne, chansons retirées sans explication, fonctions IA imposées (Flow), interface qui ne répond plus. SoundCloud FR : pubs toutes les 2 musiques, nouvelle version refusée sur les anciens iPhone (iOS 16), mise à jour en boucle.
+DOZE fait déjà : zéro pub, appli web qui marche sur les anciens iPhone (pas d'installation imposée), téléchargements vérifiés et récupérés (6.16.0).
+
+- [x] (P1) Protéger les téléchargements irremplaçables : confirmation avant d'effacer un titre Suno pas encore mis à l'abri — Deezer CA — fait en 6.19.2
+- [ ] (P3) Page « Compatibilité » : DOZE fonctionne sur les anciens iPhone et Android (rappel dans la promo) — SoundCloud FR
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
 - [x] (P2) Normalisation de sonie à −14 LUFS intégrés (référence des plateformes) mesurée par titre, au lieu d'un nivellement dynamique — fait en 6.14.0 (« Volume nivelé » mesuré par titre)
-- [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable
+- [ ] (P2) Mode « écouteurs » : légère cible de courbe type Harman pour casques et écouteurs, réglable (préférences très variables : +2 à +9 dB de graves selon les auditeurs, donc proposer 2 ou 3 niveaux — SON.md 12 déc.)
 - [x] (P3) Crossfeed optionnel au casque (réduit la fatigue des mixages très stéréo) — fait en 6.4.0 (« Confort casque », préréglages bs2b)

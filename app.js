@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.1";
+  const VERSION = "6.19.2";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -571,8 +571,9 @@
     const ids = S.packs[key] || [];
     if (S.packRun[key]) { S.packRun[key] = "stop"; return; }
     if (ids.every(id => offline[id])) {
-      if (!confirm("Retirer ces " + ids.length + " titres des téléchargements ?")) return;
-      for (const id of ids) await removeOffline(id, true);
+      const np = ids.filter(precious).length;
+      if (!confirm(np ? PRECIOUS_MSG(np) : "Retirer ces " + ids.length + " titres des téléchargements ?")) return;
+      for (const id of ids) await removeOffline(id, true, true);
       toast("Retiré des téléchargements"); paintPack(key); refreshMarks(); return;
     }
     if (!("caches" in window) || !("serviceWorker" in navigator)) { toast("Ce navigateur ne permet pas l'écoute hors ligne. Ouvre DOZE dans Safari ou Chrome."); return; }
@@ -1003,7 +1004,7 @@
       if (a === "admdel") {
         if (menuEl.dataset.del !== "1") { menuEl.dataset.del = "1"; b.textContent = "Confirmer la suppression définitive"; return; }
         const r = await sb.rpc("admin_delete_track", { p_id: t.id, p_key: adminKey });
-        toast(r.data === true ? "Titre supprimé" : "Suppression impossible"); if (r.data === true) { if (offline[t.id]) removeOffline(t.id); await load(); }
+        toast(r.data === true ? "Titre supprimé" : "Suppression impossible"); if (r.data === true) { if (offline[t.id]) removeOffline(t.id, false, true); await load(); }
       }
       if (a === "undl") removeOffline(t.id);
       if (a === "radio") { startRadio(t); closeMenu(); return; }
@@ -2755,8 +2756,13 @@
     document.querySelectorAll(".row-t").forEach(li => { const L = S.ctx[li.dataset.ctx]; const t = L && L[+li.dataset.i]; if (t && t.id === id) { const ti = li.querySelector(".t-title"); if (ti && !ti.querySelector(".dl-mark")) ti.insertAdjacentHTML("afterbegin", `<svg class="dl-mark" viewBox="0 0 24 24" role="img" aria-label="Disponible hors ligne"><title>Disponible hors ligne</title><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1 5h2v6l2.6-2.6L17 11.8 12 16.8l-5-5 1.4-1.4L11 13z"/></svg>`); } });
     syncDl();
   }
-  async function removeOffline(id, quiet) {
+  // Copie précieuse : titre Suno pas encore mis à l'abri dans DOZE. Depuis la fermeture des fichiers Suno (déc. 2026),
+  // la copie du téléphone peut être la seule lisible : on demande confirmation avant de l'effacer.
+  const precious = id => { const t = byId(id) || (offline[id] && offline[id].t); return !!t && t.source === "suno" && !/\/storage\/v1\/object\/public\/songs\//.test(t.audio_url || ""); };
+  const PRECIOUS_MSG = n => `⚠️ ${n > 1 ? n + " de ces sons ne sont" : "Ce son n'est"} plus disponible${n > 1 ? "s" : ""} chez Suno : la copie de ce téléphone est peut-être la seule. Si tu l'effaces, DOZE ne pourra plus ${n > 1 ? "les" : "le"} lire avec son propre lecteur.\n\nEffacer quand même ?`;
+  async function removeOffline(id, quiet, force) {
     const o = offline[id]; if (!o) return;
+    if (!force && precious(id) && !confirm(PRECIOUS_MSG(1))) return;
     try { const c = await caches.open(OFF_CACHE); await c.delete(playable(o.t.audio_url)); if (o.t.cover_url) await c.delete(o.t.cover_url); } catch {}
     delete offline[id]; store.set("offline", offline); syncDl();
     if (quiet) return; toast("Retiré des téléchargements"); if (S.view === "bibliotheque") render(); else refreshMarks();
