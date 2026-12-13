@@ -79,3 +79,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Une pub toutes les 2 chansons ? Pas sur DOZE 😌 Musique gratuite, sans pub, même sur un vieux téléphone. #musique #sanspub #afro #doze
+
+
+## 13 décembre 2026
+**WhatsApp**
+> Partager un son, ça devrait être simple. Sur DOZE : un appui, et ton pote reçoit un lien avec la pochette, direct jouable. Gratuit, sans pub. 🎧 https://dozemusic.github.io/
+
+**Facebook**
+> Ta nouvelle version d'appli musique a supprimé le minuteur ou l'aléatoire ? Sur DOZE ils sont toujours là, avec en plus un rappel pour protéger tes oreilles. Zéro pub. https://dozemusic.github.io/
+
+**TikTok**
+> Envoyer une capture d'écran pour partager un son en 2026 ? 😅 DOZE : un lien, une pochette, et ça joue. #musique #afro #doze #sanspub

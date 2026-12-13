@@ -932,3 +932,4 @@ html, body, .main, .np { overflow-x: hidden; }
 .import-box .field textarea { resize: vertical; }
 .studio-drop.small.ref { border-color: rgba(246,207,169,.5); color: #F6CFA9; }
 .st-ref-note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+.acc-card .acc-badge, .acc-badge { color: #1a1205 !important; display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold, #e8b04a); color: #1a1205; font-size: 12px; font-weight: 700; vertical-align: middle; }

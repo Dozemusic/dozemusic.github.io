@@ -86,6 +86,14 @@ DOZE fait déjà : zéro pub, appli web qui marche sur les anciens iPhone (pas d
 - [x] (P1) Protéger les téléchargements irremplaçables : confirmation avant d'effacer un titre Suno pas encore mis à l'abri — Deezer CA — fait en 6.19.2
 - [ ] (P3) Page « Compatibilité » : DOZE fonctionne sur les anciens iPhone et Android (rappel dans la promo) — SoundCloud FR
 
+
+## Veille du 13 décembre 2026 (avis App Store : Spotify KE, Audiomack ZA, Deezer FR, YouTube Music NG)
+Plaintes : Spotify KE : paiement Premium impossible, pubs répétées. Audiomack ZA : titres verrouillés, téléchargements bloqués. Deezer FR : minuteur et aléatoire retirés dans la nouvelle version, lecture qui saute après une pause, appli peu fluide. YouTube Music NG : partage d'un titre trop compliqué (captures d'écran), la musique se met en pause en ouvrant le centre de notifications, impossible de couper la lecture automatique, paroles retirées.
+DOZE fait déjà : minuteur de sommeil, aléatoire partout, partage en un appui avec page de partage (6.13.0), lecture automatique réglable, paroles, aucun paiement.
+
+- [x] (P1) Rappel à l'admin pour mettre à l'abri les copies irremplaçables (pastille + message une fois par jour) — fait en 6.19.3
+- [ ] (P3) Vérifier que DOZE ne se met pas en pause à l'ouverture du centre de notifications iOS (événement « visibilitychange » / « pagehide ») — YouTube Music NG
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.

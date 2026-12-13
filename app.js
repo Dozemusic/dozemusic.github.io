@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.2";
+  const VERSION = "6.19.3";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -735,7 +735,7 @@
     },
     compte() {
       const p = S.profile, u = S.user;
-      const adminStrip = adminKey ? `<div class="admin-strip"><button class="acc-card acc-admin acc-studio" type="button" data-studio><b>✨ Créer une chanson (Studio IA)</b><span>Publie une chanson générée directement dans DOZE : son complet, égaliseur et Orbite, sans Suno.</span></button><button class="acc-card acc-admin" type="button" data-import-suno><b>🎵 Remplacer les sons (admin)</b><span>Envoie tes fichiers Suno (MP3/WAV) : DOZE les range sur les bons titres et rend l'égaliseur et Orbite.</span></button></div>` : "";
+      const adminStrip = adminKey ? `<div class="admin-strip"><button class="acc-card acc-admin acc-studio" type="button" data-studio><b>✨ Créer une chanson (Studio IA)</b><span>Publie une chanson générée directement dans DOZE : son complet, égaliseur et Orbite, sans Suno.</span></button><button class="acc-card acc-admin" type="button" data-import-suno><b>🎵 Remplacer les sons (admin)${(() => { const n = Object.keys(offline).filter(precious).length; return n ? ` <span class="acc-badge">📱 ${n} à mettre à l'abri</span>` : ""; })()}</b><span>Envoie tes fichiers Suno (MP3/WAV) : DOZE les range sur les bons titres et rend l'égaliseur et Orbite.</span></button></div>` : "";
       if (u) return mobileBrand + adminStrip + `<div class="acc">
         <div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg,#2E4A8C,#0F121B 80%)"></div>
           <div class="acc-avatar">${esc(((p && p.username) || u.email || "?")[0].toUpperCase())}</div>
@@ -2718,6 +2718,14 @@
   }
   window.addEventListener("online", () => { if (S.offCheck && S.offCheck.missing.length) verifyOffline(); });
   setTimeout(() => verifyOffline(), 7000);
+  // Rappel à l'administrateur (une fois par jour) : des copies irremplaçables sont sur ce téléphone et attendent « Mettre à l'abri ».
+  setTimeout(() => {
+    if (!adminKey || !S.all.length) return;
+    const n = Object.keys(offline).filter(precious).length, day = new Date().toISOString().slice(0, 10);
+    if (!n || store.get("abriTip", "") === day) return;
+    store.set("abriTip", day);
+    toast(`📱 ${plural(n, "son")} de ce téléphone ${n > 1 ? "peuvent" : "peut"} retrouver le son DOZE complet : Mon compte › Remplacer les sons › Mettre à l'abri.`);
+  }, 9000);
   // Vrai fichier audio ? MP4/M4A (« ftyp »), MP3 (« ID3 » ou trame 0xFFEx), WAV (« RIFF »)
   const isAudioHead = b => { const t = (i, s) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0)); return t(4, "ftyp") || t(0, "ID3") || t(0, "RIFF") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0); };
   const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " Go" : Math.max(1, Math.round(b / 1e6)) + " Mo";
