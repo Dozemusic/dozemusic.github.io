@@ -63,5 +63,6 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
   - 6 déc. : pages de partage et sitemap régénérés.
   - 12 déc. : pages de partage et sitemap régénérés.
   - 13 déc. : pages de partage et sitemap régénérés.
+  - 14 déc. : pages de partage et sitemap régénérés.
 
 - [corrigé v6.12.2] Signature radio inaudible sur iPhone → jouée sur le lecteur principal aux transitions (garde 9,5 s, reprise automatique du titre suivant).

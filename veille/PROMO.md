@@ -90,3 +90,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Envoyer une capture d'écran pour partager un son en 2026 ? 😅 DOZE : un lien, une pochette, et ça joue. #musique #afro #doze #sanspub
+
+
+## 14 décembre 2026
+**WhatsApp**
+> Deezer a coupé son mode gratuit en Côte d'Ivoire et triplé ses prix 😮 Sur DOZE : gratuit, sans compte, sans pub. Pour toujours. 🇨🇮🎶 https://dozemusic.github.io/
+
+**Facebook**
+> Payer un abonnement… et encore payer pour enlever les pubs ? Sur DOZE, c'est zéro pub et zéro franc. Juste la musique, fait chez nous. https://dozemusic.github.io/
+
+**TikTok**
+> POV : ton appli musique triple son prix sans prévenir 💸 Moi j'écoute sur DOZE, gratuit et sans pub 😎 #civ #abidjan #musique #doze

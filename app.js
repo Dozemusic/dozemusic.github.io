@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.3";
+  const VERSION = "6.19.4";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);

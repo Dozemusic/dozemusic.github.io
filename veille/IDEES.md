@@ -94,6 +94,14 @@ DOZE fait déjà : minuteur de sommeil, aléatoire partout, partage en un appui 
 - [x] (P1) Rappel à l'admin pour mettre à l'abri les copies irremplaçables (pastille + message une fois par jour) — fait en 6.19.3
 - [ ] (P3) Vérifier que DOZE ne se met pas en pause à l'ouverture du centre de notifications iOS (événement « visibilitychange » / « pagehide ») — YouTube Music NG
 
+
+## Veille du 14 décembre 2026 (avis App Store : Amazon Music GB, Spotify GH, Deezer CI, Tidal NG)
+Plaintes : Deezer CI : prix multiplié par trois sans prévenir, mode gratuit désactivé en Côte d'Ivoire, mode Flow qui repart de zéro à chaque retour dans l'appli. Amazon Music GB : hors ligne mal rangé (titres séparés des albums), payer en plus pour ne plus avoir de pubs malgré l'abonnement. Spotify GH : pubs répétées, impossible d'écouter exactement ce qu'on veut. Tidal NG : erreurs réseau, presque inutilisable sur iPhone, réinitialisation du mot de passe impossible.
+DOZE fait déjà : gratuit en Côte d'Ivoire sans compte, zéro pub, on écoute exactement le titre choisi, hors ligne vérifié.
+
+- [x] (P2) Voix DOZE au bon niveau : annonces ramenées à −17 LUFS (3 dB sous la musique nivelée), jingle désaturé (crête vraie −1,3 dBTP au lieu de +0,9) — fait en 6.19.4
+- [ ] (P3) Reprendre la Radio / le mix là où on l'a laissé après être sorti de l'appli (plainte « Flow repart de zéro ») — Deezer CI
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
