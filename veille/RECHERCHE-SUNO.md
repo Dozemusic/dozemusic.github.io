@@ -97,3 +97,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-14 21 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-14 22 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-14 23 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-15 0 h | Connecteur officiel : outil de téléchargement ; MP3/MP4 publics ; mise à l'abri | recherche web (composio, glitchwire, alphasignal) ; test HEAD ; base | **Rien de nouveau** : confirme la piste du 6 déc. (MP3/WAV de ses propres titres, 1 crédit de téléchargement par titre, sans clé API, connexion Suno) ; 403 ; 0/60 à l'abri |
