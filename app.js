@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.4";
+  const VERSION = "6.19.5";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2956,6 +2956,13 @@
   let intentAt = 0, playingAt = 0;
   function pauseByUser() { intentAt = Date.now(); audio.pause(); }
   audio.addEventListener("timeupdate", () => { if (!audio.paused) playingAt = Date.now(); });
+  // Mémorise la file d'attente et la position (toutes les 5 s pendant l'écoute) pour « Reprendre l'écoute ».
+  let resumeAt = 0;
+  audio.addEventListener("timeupdate", () => {
+    if (audio.paused || Date.now() - resumeAt < 5000) return; const t = current(); if (!t) return;
+    resumeAt = Date.now();
+    store.set("resume", { ids: S.order.slice(S.pos, S.pos + 50).map(i => S.queue[i] && S.queue[i].id).filter(Boolean), t: Math.floor(audio.currentTime || 0), label: S.label, at: resumeAt });
+  });
   // ---------- Rappel pour les oreilles (norme OMS-UIT H.870 : 80 dBA × 40 h/semaine ; chaque +3 dB divise le temps par deux) ----------
   // DOZE ne connaît pas le volume réel du téléphone : simple rappel après 2 h d'écoute quasi continue, jamais de coupure.
   let earOn = store.get("ear", true), earSec = 0, earTick = 0;
@@ -3987,6 +3994,18 @@
       if (!t) { const r = await sb.from("tracks").select("id,title,artist,genre,source,suno_id,audio_url,cover_url,plays,likes,created_at").eq("id", id).maybeSingle(); t = r.data; }
       const ded = b64.dec(new URLSearchParams(location.search).get("d") || "");
       if (t) { startQueue([t, ...S.all.filter(x => x.id !== t.id)], 0, false, ded ? ["Dédicace", "pour " + (ded.to || "toi")] : orbCode ? ["Orbite", "Version 3D partagée"] : ["Partagé avec toi", "DOZE"]); if (!orbCode) openNP(); showDedic(ded); if (ded) S.dedicVoice = true; toast("Appuie sur lecture pour écouter « " + t.title + " »"); }
+    }
+    // Reprendre l'écoute (plainte Deezer CI : « le mix repart de zéro ») : la file d'attente est retrouvée à l'ouverture,
+    // prête à jouer, sans jamais démarrer la musique toute seule (plainte Apple Music FR).
+    if (!id && !plId && !orbCode && !current()) {
+      const r = store.get("resume", null);
+      const list = r && Date.now() - r.at < 7 * 864e5 ? (r.ids || []).map(byId).filter(Boolean) : [];
+      if (list.length) {
+        startQueue(list, 0, false, r.label);
+        // Position : appliquée au premier démarrage du même titre (le fichier n'est chargé qu'à ce moment-là).
+        if (r.t > 2 && !audio.isExternal) { let done = false; audio.addEventListener("playing", () => { if (done) return; done = true; const c = current(); if (c && c.id === list[0].id && audio.currentTime < 1) try { audio.currentTime = r.t; } catch {} }); }
+        setTimeout(() => toast(`▶ Prêt à reprendre « ${list[0].title} » : appuie sur lecture.`), 1500);
+      }
     }
   })();
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});

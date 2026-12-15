@@ -101,3 +101,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > POV : ton appli musique triple son prix sans prévenir 💸 Moi j'écoute sur DOZE, gratuit et sans pub 😎 #civ #abidjan #musique #doze
+
+
+## 15 décembre 2026
+**WhatsApp**
+> 8 pubs pour télécharger un seul son ? 😩 Sur DOZE, tu télécharges en un appui, et zéro pub même hors connexion. 🎧 https://dozemusic.github.io/
+
+**Facebook**
+> Tu fermes ton appli musique et tout repart de zéro ? DOZE se souvient de ta liste : tu rouvres, tu appuies sur lecture, c'est reparti. Gratuit, sans pub. https://dozemusic.github.io/
+
+**TikTok**
+> Quand ton appli te met des limites d'écoute même en gratuit 🙄 → DOZE : illimité, gratuit, sans pub 🔥 #musique #cameroun #senegal #doze

@@ -100,7 +100,15 @@ Plaintes : Deezer CI : prix multiplié par trois sans prévenir, mode gratuit d�
 DOZE fait déjà : gratuit en Côte d'Ivoire sans compte, zéro pub, on écoute exactement le titre choisi, hors ligne vérifié.
 
 - [x] (P2) Voix DOZE au bon niveau : annonces ramenées à −17 LUFS (3 dB sous la musique nivelée), jingle désaturé (crête vraie −1,3 dBTP au lieu de +0,9) — fait en 6.19.4
-- [ ] (P3) Reprendre la Radio / le mix là où on l'a laissé après être sorti de l'appli (plainte « Flow repart de zéro ») — Deezer CI
+- [x] (P3) Reprendre la Radio / le mix là où on l'a laissé après être sorti de l'appli (plainte « Flow repart de zéro ») — Deezer CI — fait en 6.19.5
+
+
+## Veille du 15 décembre 2026 (avis App Store : Spotify CM, Audiomack SN ; Deezer MA vide)
+Plaintes : Spotify CM : file d'attente pénible sur mobile, pubs trop nombreuses, limites d'écoute même en gratuit. Audiomack SN : 8 à 10 pubs pour télécharger un fichier, pubs forcées même hors connexion, « l'appli n'est plus comme avant ».
+DOZE fait déjà : zéro pub (même hors connexion), téléchargement en un appui, écoutes illimitées.
+
+- [x] (P2) Reprendre l'écoute à l'ouverture : file d'attente retrouvée, prête à jouer, sans démarrer toute seule — Deezer CI (« le mix repart de zéro ») — fait en 6.19.5
+- [ ] (P3) Choix du niveau de « Volume nivelé » comme Spotify : Calme (−19), Normal (−14), Fort (−11 LUFS) — SON.md 15 déc.
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
