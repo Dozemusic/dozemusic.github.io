@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.5";
+  const VERSION = "6.19.6";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -578,11 +578,12 @@
     }
     if (!("caches" in window) || !("serviceWorker" in navigator)) { toast("Ce navigateur ne permet pas l'écoute hors ligne. Ouvre DOZE dans Safari ou Chrome."); return; }
     S.packRun[key] = true; paintPack(key);
-    const todo = ids.filter(id => !offline[id]).map(byId).filter(Boolean); let fail = 0;
-    const worker = async () => { while (todo.length && S.packRun[key] === true) { const t = todo.shift(); await downloadTrack(t, true, true); if (!offline[t.id]) fail++; paintPack(key); } };
+    const todo = ids.filter(id => !offline[id]).map(byId).filter(Boolean); let fail = 0, held = 0;
+    const worker = async () => { while (todo.length && S.packRun[key] === true) { const t = todo.shift(); await downloadTrack(t, true, true); if (!offline[t.id]) { if (onSuno(t) && navigator.onLine !== false) held++; else fail++; } paintPack(key); } };
     await Promise.all([worker(), worker()]);           // deux titres à la fois
     const stopped = S.packRun[key] === "stop"; delete S.packRun[key]; paintPack(key); refreshMarks();
-    toast(stopped ? "Téléchargement interrompu" : fail ? `${ids.length - fail} titres disponibles hors ligne · ${fail} échec(s), réessaie plus tard` : "Tout est disponible hors ligne ✓ Écoute même sans connexion");
+    const ok = ids.filter(id => offline[id]).length;
+    toast(stopped ? "Téléchargement interrompu" : held || fail ? `${plural(ok, "titre")} disponible${ok > 1 ? "s" : ""} hors ligne${held ? ` · ${held} encore chez Suno (bloqué${held > 1 ? "s" : ""} par Suno, ${held > 1 ? "ils reviendront" : "il reviendra"} une fois mis à l'abri dans DOZE)` : ""}${fail ? ` · ${fail} échec(s), réessaie plus tard` : ""}` : "Tout est disponible hors ligne ✓ Écoute même sans connexion");
   }
   function card(t, ctx, i) {
     const cur = current();
@@ -2756,7 +2757,7 @@
       if (inPack) markRow(t.id); else if (S.view === "bibliotheque") render(); else refreshMarks();
     } catch (err) {
       console.warn(err); delete S.dl[t.id]; syncDl();
-      if (!inPack) toast("Téléchargement impossible pour « " + t.title + " ». Vérifie ta connexion.");
+      if (!inPack) toast(onSuno(t) && navigator.onLine !== false ? "« " + t.title + " » est encore chez Suno, qui bloque ses fichiers : pas de téléchargement pour l'instant. Il reviendra dès que le titre sera mis à l'abri dans DOZE. L'écoute en ligne marche toujours." : "Téléchargement impossible pour « " + t.title + " ». Vérifie ta connexion.");
     }
   }
   // Pendant un téléchargement groupé : on ajoute le signe « hors ligne » sur la ligne sans tout redessiner
@@ -2766,7 +2767,8 @@
   }
   // Copie précieuse : titre Suno pas encore mis à l'abri dans DOZE. Depuis la fermeture des fichiers Suno (déc. 2026),
   // la copie du téléphone peut être la seule lisible : on demande confirmation avant de l'effacer.
-  const precious = id => { const t = byId(id) || (offline[id] && offline[id].t); return !!t && t.source === "suno" && !/\/storage\/v1\/object\/public\/songs\//.test(t.audio_url || ""); };
+  const onSuno = t => !!t && t.source === "suno" && !/\/storage\/v1\/object\/public\/songs\//.test(t.audio_url || "");   // son encore chez Suno (pas à l'abri)
+  const precious = id => onSuno(byId(id) || (offline[id] && offline[id].t));
   const PRECIOUS_MSG = n => `⚠️ ${n > 1 ? n + " de ces sons ne sont" : "Ce son n'est"} plus disponible${n > 1 ? "s" : ""} chez Suno : la copie de ce téléphone est peut-être la seule. Si tu l'effaces, DOZE ne pourra plus ${n > 1 ? "les" : "le"} lire avec son propre lecteur.\n\nEffacer quand même ?`;
   async function removeOffline(id, quiet, force) {
     const o = offline[id]; if (!o) return;

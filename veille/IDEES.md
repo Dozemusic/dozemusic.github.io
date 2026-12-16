@@ -110,6 +110,14 @@ DOZE fait déjà : zéro pub (même hors connexion), téléchargement en un appu
 - [x] (P2) Reprendre l'écoute à l'ouverture : file d'attente retrouvée, prête à jouer, sans démarrer toute seule — Deezer CI (« le mix repart de zéro ») — fait en 6.19.5
 - [ ] (P3) Choix du niveau de « Volume nivelé » comme Spotify : Calme (−19), Normal (−14), Fort (−11 LUFS) — SON.md 15 déc.
 
+### Veille du 16 décembre 2026 (avis App Store récents)
+Applis et pays : Boomplay (Ghana), Spotify (Côte d'Ivoire).
+Plaintes : Boomplay GH : pubs plein écran à chaque téléchargement (« le serpent », pubs qui ne se ferment pas, écran blanc), titres introuvables. Spotify CI : « trop de pubs », impossible de payer Premium depuis l'appli, demande d'écoute sans connexion en gratuit.
+DOZE fait déjà : zéro pub, gratuit, hors ligne pour les titres hébergés par DOZE. Limite honnête : les titres encore chez Suno ne se téléchargent pas tant qu'ils ne sont pas mis à l'abri.
+
+- [x] (P2) Message clair quand un téléchargement échoue parce que le titre est encore chez Suno (au lieu de « vérifie ta connexion ») — avis Boomplay GH (écran blanc sans explication) — fait en 6.19.6
+- [ ] (P3) « Mode album » de Volume nivelé : quand on écoute un artiste dans l'ordre, garder les écarts de volume voulus entre ses titres (gain d'album ReplayGain 2.0) — SON.md 16 déc.
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.

@@ -112,3 +112,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Quand ton appli te met des limites d'écoute même en gratuit 🙄 → DOZE : illimité, gratuit, sans pub 🔥 #musique #cameroun #senegal #doze
+
+
+## 16 décembre 2026
+**WhatsApp**
+> Une pub qui ne se ferme pas, puis un écran blanc… 😩 Sur DOZE, aucune pub, jamais. Juste la musique. 🎧 https://dozemusic.github.io/
+
+**Facebook**
+> Payer Premium juste pour enlever les pubs ? Sur DOZE, c'est gratuit et sans pub, pour tout le monde. Des sons d'ici, faits par des artistes d'ici. https://dozemusic.github.io/
+
+**TikTok**
+> Ton appli musique : 3 pubs avant le refrain 🙄 DOZE : 0 pub, 0 franc 🔥 #ghana #civ #musique #doze
