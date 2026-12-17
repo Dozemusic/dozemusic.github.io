@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.6";
+  const VERSION = "6.19.7";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -723,7 +723,7 @@
       return mobileBrand + `<div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg, ${a}, #0F121B 80%)"></div>
           ${imgTag(list[0], "ph-art")}
           <div class="ph-text"><span class="eyebrow">Artiste</span><h1>${esc(name)}</h1><span class="stats">${plural(list.length, "titre")} · ${plural(plays, "écoute")}</span></div></div>
-        <div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="artist">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="artist">${shuffleIcon} Aléatoire</button>${offBtn(list, "artist")}</div>
+        <div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="artist">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="artist">${shuffleIcon} Aléatoire</button>${offBtn(list, "artist")}<button class="btn" type="button" data-share-artist><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2 .8L8.9 12.7a3 3 0 0 0 0-1.4L16 7.2A3 3 0 1 0 15 5l.1.7L8 9.8a3 3 0 1 0 0 4.4l7.1 4.2-.1.6a3 3 0 1 0 3-3"/></svg> Partager</button></div>
         ${rows(list.sort((x, y) => y.plays - x.plays), "artist", { noArtist: true })}
         <section class="stats-box" id="stats" aria-live="polite"></section>`;
     },
@@ -934,6 +934,8 @@
     if (e.target.closest("[data-save-list]")) { myLists.push({ id: S.list.id, key: null, name: S.list.name }); store.set("playlists", myLists); toast("Playlist enregistrée dans ta bibliothèque"); render(); return; }
     const menu = e.target.closest("[data-menu]"); if (menu) { openMenu(menu, byId(menu.dataset.menu)); return; }
     const art = e.target.closest("[data-artist]"); if (art) { go("artiste", art.dataset.artist); return; }
+    // Page d'artiste à partager (l'artiste envoie lui-même le lien de sa page DOZE) : ?a=<nom>
+    if (e.target.closest("[data-share-artist]")) { const name = S.param || "", list = S.all.filter(t => norm(t.artist) === norm(name)); if (!list.length) return; const u = new URL(appUrl()); u.searchParams.set("a", name); openShare({ kind: "artiste", title: `la page de ${name}`, text: `🎧 Écoute ${name} sur DOZE : ${plural(list.length, "titre")}, gratuit et sans pub`, url: u.toString(), cover: coverOf(list[0]) }); return; }
     const gen = e.target.closest("[data-genre]"); if (gen) { go("genre", gen.dataset.genre); return; }
     const chip = e.target.closest("[data-chip]"); if (chip) { S.genre = chip.dataset.chip || null; render(); return; }
     const tr = e.target.closest("[data-trend-reg]"); if (tr) { S.trendReg = tr.dataset.trendReg; store.set("trendReg", S.trendReg); const y = $("main").scrollTop; render(); $("main").scrollTop = y; return; }
@@ -2551,7 +2553,7 @@
     }
     if (view === "share") {
       const it = S.shareItem || { title: "DOZE", text: "", url: appUrl() };
-      $("sheet-title").textContent = it.kind === "appli" ? "Partager DOZE" : "Partager " + (it.kind === "dédicace" ? "la dédicace" : it.kind === "playlist" ? "la playlist" : "ce titre");
+      $("sheet-title").textContent = it.kind === "appli" ? "Partager DOZE" : "Partager " + (it.kind === "dédicace" ? "la dédicace" : it.kind === "playlist" ? "la playlist" : it.kind === "artiste" ? "cette page d'artiste" : "ce titre");
       body.innerHTML = `<div class="share-head">${it.cover ? `<img src="${esc(it.cover)}" alt="">` : ""}<span><b>${esc(it.title)}</b><i>${esc(it.url.replace(/^https?:\/\//, ""))}</i></span></div>
         ${navigator.share ? `<button class="btn btn-gold share-main" type="button" data-native-share><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2 .8L8.9 12.7a3 3 0 0 0 0-1.4L16 7.2A3 3 0 1 0 15 5l.1.7L8 9.8a3 3 0 1 0 0 4.4l7.1 4.2-.1.6a3 3 0 1 0 3-3"/></svg> Partager avec mes applis…</button>` : ""}
         <div class="share-grid">${shareLinks(it).map(([n, href, cls, path]) => `<a class="share-app ${cls}" href="${href}" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24">${path}</svg></span>${n}</a>`).join("")}
@@ -3988,6 +3990,8 @@
     }
     const plId = new URLSearchParams(location.search).get("p");
     if (plId) openList(plId);
+    const artQ = new URLSearchParams(location.search).get("a");
+    if (artQ && !plId) { const hit = S.all.find(t => norm(t.artist) === norm(artQ)); go("artiste", hit ? hit.artist : artQ); }
     const id = new URLSearchParams(location.search).get("t");
     const orbCode = new URLSearchParams(location.search).get("o");
     if (orbCode && orbLoadShared(orbCode)) { orbSave(); go("orbite"); setTimeout(() => toast("Version 3D partagée : appuie sur lecture, puis active Orbite"), 1200); }
@@ -3999,7 +4003,7 @@
     }
     // Reprendre l'écoute (plainte Deezer CI : « le mix repart de zéro ») : la file d'attente est retrouvée à l'ouverture,
     // prête à jouer, sans jamais démarrer la musique toute seule (plainte Apple Music FR).
-    if (!id && !plId && !orbCode && !current()) {
+    if (!id && !plId && !orbCode && !artQ && !current()) {
       const r = store.get("resume", null);
       const list = r && Date.now() - r.at < 7 * 864e5 ? (r.ids || []).map(byId).filter(Boolean) : [];
       if (list.length) {

@@ -123,3 +123,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Ton appli musique : 3 pubs avant le refrain 🙄 DOZE : 0 pub, 0 franc 🔥 #ghana #civ #musique #doze
+
+
+## 17 décembre 2026
+**WhatsApp (pour les artistes)**
+> Artiste ? Ouvre ta page sur DOZE, appuie sur « Partager » et envoie-la à tes contacts : tous tes sons au même endroit, gratuit et sans pub pour tes fans. 🎤 https://dozemusic.github.io/
+
+**Facebook**
+> Une pub à chaque clic, des points qui disparaissent… Sur DOZE, rien de tout ça : tu écoutes, c'est tout. Gratuit, sans pub, des talents d'ici. https://dozemusic.github.io/
+
+**TikTok**
+> Ton appli musique : pub, pub, pub, abonnement 😤 DOZE : 0 pub, 0 franc, juste les sons 🔥 #kenya #nigeria #civ #doze

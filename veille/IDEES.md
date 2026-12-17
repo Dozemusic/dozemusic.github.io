@@ -118,6 +118,13 @@ DOZE fait déjà : zéro pub, gratuit, hors ligne pour les titres hébergés par
 - [x] (P2) Message clair quand un téléchargement échoue parce que le titre est encore chez Suno (au lieu de « vérifie ta connexion ») — avis Boomplay GH (écran blanc sans explication) — fait en 6.19.6
 - [ ] (P3) « Mode album » de Volume nivelé : quand on écoute un artiste dans l'ordre, garder les écarts de volume voulus entre ses titres (gain d'album ReplayGain 2.0) — SON.md 16 déc.
 
+### Veille du 17 décembre 2026 (avis App Store récents)
+Applis et pays : Boomplay (Kenya), Apple Music (Nigeria).
+Plaintes et compliments : Boomplay KE : « à chaque action une pub », longues pubs avant chaque téléchargement, points de fidélité disparus, musique gratuite réduite pour pousser l'abonnement. Apple Music NG : très bien noté, apprécié pour « la qualité audio et les transitions entre titres ».
+DOZE fait déjà : zéro pub, enchaînements en fondu et signature sonore sur les titres lus par DOZE. À renforcer : donner aux artistes un moyen simple de faire venir leur public.
+
+- [x] (P2) Bouton « Partager » sur la page d'un artiste, avec lien direct vers cette page (?a=nom) : l'artiste envoie lui-même sa page DOZE sur WhatsApp, Facebook, QR code — croissance légitime, sans spam — fait en 6.19.7
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
