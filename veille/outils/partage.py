@@ -5,7 +5,7 @@ Chaque page porte les balises Open Graph / Twitter (pochette, titre, artiste) : 
 sur WhatsApp, Facebook, X ou Telegram affiche la vraie pochette du son. Un visiteur est
 renvoyé aussitôt vers l'appli (?t=<id>). À lancer à chaque passage : python3 -I veille/outils/partage.py
 N'utilise que la clé publique de config.js (lecture des titres publics)."""
-import html, json, os, re, sys, urllib.request
+import html, json, os, re, sys, urllib.parse, urllib.request
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -61,7 +61,16 @@ for t in tracks:
     if t["id"] + ".html" in keep:
         img = f'<image:image><image:loc>{e(t["cover_url"])}</image:loc></image:image>' if (t.get("cover_url") or "").startswith("https://") else ""
         rows.append(f'  <url><loc>{SITE}t/{t["id"]}.html</loc><lastmod>{(t.get("created_at") or today)[:10]}</lastmod><priority>0.7</priority>{img}</url>')
+# Pages d'artistes (6.19.7 : lien direct ?a=<nom>, partagé par les artistes eux-mêmes)
+artists = {}
+for t in tracks:
+    a = (t.get("artist") or "").strip()
+    if a and t["id"] + ".html" in keep:
+        d = (t.get("created_at") or today)[:10]
+        if a not in artists or d > artists[a]: artists[a] = d
+for a, d in sorted(artists.items()):
+    rows.append(f'  <url><loc>{e(SITE + "?a=" + urllib.parse.quote(a))}</loc><lastmod>{d}</lastmod><priority>0.6</priority></url>')
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + "\n".join(rows) + "\n</urlset>\n")
-print(f"{len(keep)} pages de partage, sitemap de {len(rows)} adresses")
+print(f"{len(keep)} pages de partage, {len(artists)} pages d'artistes, sitemap de {len(rows)} adresses")

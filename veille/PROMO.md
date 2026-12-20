@@ -134,3 +134,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Ton appli musique : pub, pub, pub, abonnement 😤 DOZE : 0 pub, 0 franc, juste les sons 🔥 #kenya #nigeria #civ #doze
+
+
+## 20 décembre 2026
+**WhatsApp**
+> Ton abonnement expire et tes playlists disparaissent ? Sur DOZE, pas d'abonnement : tes playlists restent, gratuit et sans pub. 🎧 https://dozemusic.github.io/
+
+**Facebook (pour les artistes)**
+> Artistes : votre page DOZE réunit tous vos sons. Ouvrez-la, touchez « Partager », envoyez-la à vos fans. Gratuit, sans pub. https://dozemusic.github.io/
+
+**TikTok**
+> Fin de l'abonnement = playlists perdues 😭 DOZE : 0 abonnement, 0 pub, tes playlists restent 🔥 #kenya #civ #musique #doze

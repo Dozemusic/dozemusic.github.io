@@ -125,6 +125,13 @@ DOZE fait déjà : zéro pub, enchaînements en fondu et signature sonore sur le
 
 - [x] (P2) Bouton « Partager » sur la page d'un artiste, avec lien direct vers cette page (?a=nom) : l'artiste envoie lui-même sa page DOZE sur WhatsApp, Facebook, QR code — croissance légitime, sans spam — fait en 6.19.7
 
+### Veille du 20 décembre 2026 (avis App Store récents)
+Applis et pays : Apple Music (Kenya). YouTube Music (Sénégal) : aucun avis récent dans le flux.
+Plaintes : Apple Music KE : recommandations qui n'écoutent pas les retours des auditeurs ; « laissez-nous garder nos playlists quand l'abonnement expire ».
+DOZE fait déjà : pas d'abonnement, les playlists restent (corbeille 30 jours en plus). À renforcer : se faire trouver sur Google.
+
+- [x] (P2) Pages d'artistes dans le plan du site (sitemap.xml, lien ?a=nom) pour que Google les trouve — fait le 20 déc. (outil partage.py)
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.
