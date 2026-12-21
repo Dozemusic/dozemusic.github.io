@@ -185,3 +185,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-21 09 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-21 10 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-21 11 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-21 12 h | MP3/MP4 publics ; mise à l'abri ; recherche web du jour (API développeur officielle) | test HEAD ; base ; web | **Rien de nouveau** : 403 ; 0/60 à l'abri ; l'API développeur de Suno (annoncée le 1er juil. 2026) reste en bêta sur invitation, portail de connexion repéré, pas de date d'ouverture ni de tarif (Music Business Worldwide, Digital Music News) |
