@@ -9,7 +9,8 @@
 <script>
   // Titre tout juste publié (sa page de partage n'est pas encore générée) : on l'ouvre directement dans l'appli.
   var m = location.pathname.match(/\/t\/([0-9a-f-]{36})\.html$/);
-  location.replace("/" + (m ? "?t=" + m[1] : ""));
+  var a = location.pathname.match(/\/a\/([a-z0-9-]+)\.html$/);   // page d'artiste pas encore générée
+  location.replace("/" + (m ? "?t=" + m[1] : a ? "?a=" + a[1] : ""));
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0C12;color:#F4EEE6;font:16px system-ui,sans-serif}a{color:#DA9A68}</style>
 </head><body><p><a href="/">Ouvrir DOZE</a></p></body></html>

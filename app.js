@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.7";
+  const VERSION = "6.19.8";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -221,6 +221,8 @@
   function share(t) {
     openShare({ kind: "titre", title: `« ${t.title} » de ${t.artist}`, text: `🎧 Écoute « ${t.title} » de ${t.artist} sur DOZE`, url: shareUrl(t), cover: coverOf(t) });
   }
+  // Même règle que slug() dans veille/outils/partage.py (pages a/<slug>.html) et que 404.html
+  const artistSlug = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "artiste";
   const appUrl = () => { const u = new URL(location.href); u.search = ""; u.hash = ""; return u.toString(); };
   function shareApp() {
     openShare({ kind: "appli", title: "DOZE", text: "🎧 Découvre DOZE : la musique des talents en herbe, des artistes et des créateurs IA. Gratuit et sans pub. Chaque talent mérite d'être entendu.", url: appUrl(), cover: "icon-192.png" });
@@ -935,7 +937,7 @@
     const menu = e.target.closest("[data-menu]"); if (menu) { openMenu(menu, byId(menu.dataset.menu)); return; }
     const art = e.target.closest("[data-artist]"); if (art) { go("artiste", art.dataset.artist); return; }
     // Page d'artiste à partager (l'artiste envoie lui-même le lien de sa page DOZE) : ?a=<nom>
-    if (e.target.closest("[data-share-artist]")) { const name = S.param || "", list = S.all.filter(t => norm(t.artist) === norm(name)); if (!list.length) return; const u = new URL(appUrl()); u.searchParams.set("a", name); openShare({ kind: "artiste", title: `la page de ${name}`, text: `🎧 Écoute ${name} sur DOZE : ${plural(list.length, "titre")}, gratuit et sans pub`, url: u.toString(), cover: coverOf(list[0]) }); return; }
+    if (e.target.closest("[data-share-artist]")) { const name = S.param || "", list = S.all.filter(t => norm(t.artist) === norm(name)); if (!list.length) return; const u = new URL("a/" + artistSlug(name) + ".html", appUrl()); openShare({ kind: "artiste", title: `la page de ${name}`, text: `🎧 Écoute ${name} sur DOZE : ${plural(list.length, "titre")}, gratuit et sans pub`, url: u.toString(), cover: coverOf(list[0]) }); return; }
     const gen = e.target.closest("[data-genre]"); if (gen) { go("genre", gen.dataset.genre); return; }
     const chip = e.target.closest("[data-chip]"); if (chip) { S.genre = chip.dataset.chip || null; render(); return; }
     const tr = e.target.closest("[data-trend-reg]"); if (tr) { S.trendReg = tr.dataset.trendReg; store.set("trendReg", S.trendReg); const y = $("main").scrollTop; render(); $("main").scrollTop = y; return; }
@@ -3991,7 +3993,7 @@
     const plId = new URLSearchParams(location.search).get("p");
     if (plId) openList(plId);
     const artQ = new URLSearchParams(location.search).get("a");
-    if (artQ && !plId) { const hit = S.all.find(t => norm(t.artist) === norm(artQ)); go("artiste", hit ? hit.artist : artQ); }
+    if (artQ && !plId) { const hit = S.all.find(t => norm(t.artist) === norm(artQ)) || S.all.find(t => artistSlug(t.artist) === artistSlug(artQ)); go("artiste", hit ? hit.artist : artQ); }
     const id = new URLSearchParams(location.search).get("t");
     const orbCode = new URLSearchParams(location.search).get("o");
     if (orbCode && orbLoadShared(orbCode)) { orbSave(); go("orbite"); setTimeout(() => toast("Version 3D partagée : appuie sur lecture, puis active Orbite"), 1200); }

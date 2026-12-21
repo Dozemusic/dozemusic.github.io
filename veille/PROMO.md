@@ -145,3 +145,14 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Fin de l'abonnement = playlists perdues 😭 DOZE : 0 abonnement, 0 pub, tes playlists restent 🔥 #kenya #civ #musique #doze
+
+
+## 21 décembre 2026
+**WhatsApp (pour les artistes)**
+> Ta page d'artiste DOZE s'affiche maintenant avec ta photo quand tu la partages 📸 Ouvre-la, touche « Partager », envoie-la à tes fans. https://dozemusic.github.io/a/la-meute.html
+
+**Facebook**
+> 120 secondes de pub au milieu de ta playlist ? Sur DOZE, zéro pub. Juste la musique, gratuite. https://dozemusic.github.io/
+
+**TikTok**
+> Quand l'appli coupe ta playlist pour 2 minutes de pub 😤 → DOZE : 0 pub 🔥 #cameroun #nigeria #civ #doze

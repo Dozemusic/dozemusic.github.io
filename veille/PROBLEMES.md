@@ -4,6 +4,8 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
 
 ## Ouverts
 
+- [x] **Lien d'une page d'artiste partagé sans image** (constaté le 21 déc. par le robot) : le lien ?a=<nom> de 6.19.7 s'affichait sur WhatsApp sans photo, car les messageries lisent les balises Open Graph sans exécuter le JavaScript (ogp.me). Corrigé en 6.19.8 : pages statiques a/<nom>.html générées par partage.py avec photo et description, renvoi vers l'appli ; 404.html renvoie aussi les pages d'artistes pas encore générées.
+
 - [ ] **Page blanche et lenteur à l'ouverture** — signalé par Charles le 1er décembre 2026.
   Cause : le service worker attendait jusqu'à 3 s la page sur le réseau avant d'utiliser la copie du téléphone. Fait en 6.16.3 : la page gardée s'affiche tout de suite (copie faite dès l'installation de chaque version), la version en ligne est rapatriée en arrière-plan ; les mises à jour rechargent par le réseau (?doze-fresh). Mesuré avec une page qui met 4 s à arriver : ouverture en 0,4 s au lieu de 4,2 s. À confirmer par Charles.
 

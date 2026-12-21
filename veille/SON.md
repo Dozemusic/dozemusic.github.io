@@ -79,3 +79,7 @@ Idée DOZE (P3) : mesurer la LRA de chaque titre lu par DOZE (même outil que le
 Sources : tests d'écoute multi-formats de Hydrogenaudio (https://wiki.hydrogenaud.io/index.php?title=Hydrogenaudio_Listening_Tests) ; RFC 6716 (Opus, IETF).
 Ce qu'on y lit : dans les tests d'écoute à l'aveugle publiés, Opus et AAC approchent la transparence pour la plupart des auditeurs autour de 96 à 128 kbit/s, nettement mieux que le MP3 au même débit ; Opus est un standard ouvert (IETF) lu par tous les navigateurs modernes, Safari compris (dans un conteneur adapté).
 Idée DOZE (P3) : pour les titres hébergés par DOZE, proposer une version allégée (AAC ou Opus ~96 kbit/s) en mode « Économie de données » et pour les téléchargements, préparée à l'envoi du fichier ; à mesurer avant (taille gagnée, qualité perçue).
+
+### 21 décembre 2026 — Open Graph et cartes de partage (aperçu des liens)
+Sources : protocole Open Graph (https://ogp.me/) ; documentation WhatsApp/Meta sur l'aperçu des liens (balises og:title, og:description, og:image) ; schema.org MusicGroup (https://schema.org/MusicGroup).
+Ce qu'on y lit : les applis de messagerie lisent les balises Open Graph de la page pour afficher l'aperçu ; elles n'exécutent pas le JavaScript, donc une page d'appli seule (?a=nom) s'affiche sans image ; une petite page statique par artiste, avec og:image, donne une carte propre. Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
