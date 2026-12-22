@@ -201,3 +201,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-22 01 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri (piste « Download All » .zip de 0 h en attente de Charles) |
 | 2026-12-22 02 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri (DOZE 6.19.9 accepte le .zip « Download All », en attente de Charles) |
 | 2026-12-22 03 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-22 04 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
