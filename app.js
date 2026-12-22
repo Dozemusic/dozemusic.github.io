@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.8";
+  const VERSION = "6.19.9";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -355,6 +355,34 @@
   // Suno chiffre son flux depuis déc. 2026 : la seule façon de retrouver le son DOZE complet (égaliseur, Orbite,
   // hors ligne) est d'héberger les fichiers d'origine. L'admin télécharge ses MP3 depuis son compte Suno et les dépose
   // ici d'un coup ; DOZE les range sur les bons titres par le nom, les envoie dans le stockage et répare chaque titre.
+  // Archive .zip de Suno (sélection multiple › « Download All », aide officielle Suno) : on lit seulement le répertoire
+  // central puis chaque son, morceau par morceau (file.slice), sans charger tout le zip en mémoire. Méthodes 0 (stocké)
+  // et 8 (deflate, via DecompressionStream du navigateur). Renvoie des File audio prêts pour la reconnaissance par nom.
+  async function unzipAudio(file) {
+    const u8 = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+    const le = (b, o, n) => n === 2 ? b[o] | b[o + 1] << 8 : (b[o] | b[o + 1] << 8 | b[o + 2] << 16) + b[o + 3] * 16777216;
+    const tailStart = Math.max(0, file.size - 65557), tail = await u8(tailStart, file.size);
+    let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (le(tail, i, 4) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("archive illisible");
+    const count = le(tail, e + 10, 2), cdSize = le(tail, e + 12, 4), cdOff = le(tail, e + 16, 4);
+    const cd = await u8(cdOff, cdOff + cdSize), dec = new TextDecoder(), out = [];
+    const TYPES = { mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", mp4: "audio/mp4" };
+    for (let p = 0, k = 0; k < count && p + 46 <= cd.length; k++) {
+      if (le(cd, p, 4) !== 0x02014b50) break;
+      const method = le(cd, p + 10, 2), csize = le(cd, p + 20, 4), nl = le(cd, p + 28, 2), xl = le(cd, p + 30, 2), cl = le(cd, p + 32, 2), loc = le(cd, p + 42, 4);
+      const name = dec.decode(cd.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      const ext = (name.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+      if (!TYPES[ext] || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+      const lh = await u8(loc, loc + 30), start = loc + 30 + le(lh, 26, 2) + le(lh, 28, 2);
+      let blob = file.slice(start, start + csize);
+      if (method === 8) {
+        if (typeof DecompressionStream === "undefined") throw new Error("décompresse le .zip d'abord (navigateur trop ancien)");
+        blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      } else if (method !== 0) continue;
+      out.push(new File([blob], name.split("/").pop(), { type: TYPES[ext] }));
+    }
+    return out;
+  }
   function openSunoImport() {
     if (!sb || !adminKey) { toast("Réservé à l'administrateur."); return; }
     const sunoTracks = S.all.filter(t => t.source === "suno");
@@ -364,9 +392,9 @@
     ov.innerHTML = `<div class="import-box">
       <button class="import-x" type="button" aria-label="Fermer">×</button>
       <h2>Remplacer les sons par tes fichiers Suno</h2>
-      <p class="import-help">Sur Suno (ordinateur), télécharge tes chansons en MP3 (⋯ › Download › MP3 Audio). Dépose-les tous ici d'un coup : DOZE les reconnaît par leur nom et remet l'égaliseur et Orbite.</p>
-      <label class="import-drop"><input id="import-files" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" multiple>
-        <span>📂 Choisir mes fichiers</span></label>
+      <p class="import-help">Sur Suno (ordinateur), sélectionne toutes tes chansons (clic sur la première, Maj + clic sur la dernière) puis ⋯ › <b>Download All</b> : Suno te donne un fichier .zip. Dépose ce .zip (ou tes MP3) ici : DOZE reconnaît chaque titre par son nom et remet l'égaliseur et Orbite.</p>
+      <label class="import-drop"><input id="import-files" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a,.zip,application/zip,application/x-zip-compressed" multiple>
+        <span>📂 Choisir le .zip ou mes fichiers</span></label>
       <div id="import-local" class="import-local" hidden></div>
       <div id="import-list" class="import-list"></div>
       <div class="import-foot"><span id="import-count"></span><button class="btn btn-gold" id="import-go" type="button" disabled>Envoyer</button></div>
@@ -439,9 +467,15 @@
       $("import-count").textContent = rows.length ? `${n} / ${rows.length} reconnu${n > 1 ? "s" : ""}` : "";
       $("import-go").disabled = !n;
     };
-    $("import-files").onchange = e => {
-      const used = new Set();
-      rows = [...e.target.files].map(f => {
+    $("import-files").onchange = async e => {
+      const used = new Set(), files = [];
+      for (const f of e.target.files) {
+        if (!/\.zip$/i.test(f.name) && !/zip/.test(f.type)) { files.push(f); continue; }
+        $("import-count").textContent = "⏳ Ouverture du .zip…";
+        try { const got = await unzipAudio(f); files.push(...got); toast(`${plural(got.length, "son")} trouvé${got.length > 1 ? "s" : ""} dans ${f.name}`); }
+        catch (err) { console.warn(err); toast(`Impossible d'ouvrir ${f.name} : ${err.message}`); }
+      }
+      rows = files.map(f => {
         const nm = normName(f.name);
         let m = sunoTracks.find(t => !used.has(t.id) && norm(t.title) === nm);
         if (!m) m = sunoTracks.find(t => !used.has(t.id) && (norm(t.title).includes(nm) || nm.includes(norm(t.title))) && nm.length > 3);

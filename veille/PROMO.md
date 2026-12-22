@@ -156,3 +156,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > Quand l'appli coupe ta playlist pour 2 minutes de pub 😤 → DOZE : 0 pub 🔥 #cameroun #nigeria #civ #doze
+
+## 22 décembre 2026
+**WhatsApp**
+> Télécharger ta musique sans payer d'abonnement ? Sur DOZE c'est gratuit, et tu écoutes même sans connexion 📶 https://dozemusic.github.io/
+
+**Facebook**
+> Une appli de musique qui s'ouvre tout de suite, sans pub avant ta chanson. DOZE, gratuit. https://dozemusic.github.io/
+
+**TikTok**
+> « Trop de pub » « l'appli met une éternité à s'ouvrir » 😩 → DOZE : 0 pub, ouverture direct, téléchargement gratuit 🔥 #senegal #nigeria #civ #doze

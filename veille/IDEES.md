@@ -140,6 +140,13 @@ DOZE fait déjà : zéro pub, recherche dans tout le catalogue. Idée retenue : 
 - [x] (P2) Page de partage par artiste (a/<nom>.html) : le lien envoyé sur WhatsApp ou Facebook montre la photo de l'artiste et son nombre de titres — fait en 6.19.8
 - [ ] (P3) Thème clair (fond blanc) au choix dans les réglages — Spotify NG
 
+## Veille du 22 décembre 2026 (avis App Store : Audiomack NG, Spotify SN, SoundCloud CI ; Boomplay GH vide)
+Plaintes : Audiomack NG : pubs trop longues, téléchargements qui échouent, « l'appli met une éternité à s'ouvrir ». Spotify SN : « trop de publicité », les comptes gratuits veulent pouvoir télécharger leurs sons. SoundCloud CI (très bien noté) : « tout est là gratuitement », sons introuvables ailleurs.
+DOZE fait déjà : zéro pub, téléchargement gratuit pour écouter hors ligne, ouverture instantanée depuis la copie du téléphone (6.16.3). Idée retenue : rendre la remise à l'abri des sons Suno la plus simple possible (un seul fichier .zip).
+
+- [x] (P1) Import du .zip « Download All » de Suno dans « Remplacer les sons » : plus besoin de décompresser — fait en 6.19.9
+- [ ] (P3) Sans-coupure MP3 : lire le délai et le remplissage de l'encodeur (en-tête LAME « Info ») pour enchaîner les titres d'un album sans blanc — SON.md 22 déc.
+
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
 - [ ] (P3) Compensation physiologique à faible volume (courbes d'égale sonie ISO 226:2023) : renfort doux des graves et des aigus quand le volume est bas, réglable — SON.md 1er déc.

@@ -83,3 +83,8 @@ Idée DOZE (P3) : pour les titres hébergés par DOZE, proposer une version all�
 ### 21 décembre 2026 — Open Graph et cartes de partage (aperçu des liens)
 Sources : protocole Open Graph (https://ogp.me/) ; documentation WhatsApp/Meta sur l'aperçu des liens (balises og:title, og:description, og:image) ; schema.org MusicGroup (https://schema.org/MusicGroup).
 Ce qu'on y lit : les applis de messagerie lisent les balises Open Graph de la page pour afficher l'aperçu ; elles n'exécutent pas le JavaScript, donc une page d'appli seule (?a=nom) s'affiche sans image ; une petite page statique par artiste, avec og:image, donne une carte propre. Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
+
+### 22 décembre 2026 — Lecture sans coupure des MP3 (délai d'encodeur, en-tête LAME)
+Sources : documentation technique LAME, « Mp3 Info Tag rev 1 specifications » (http://gabriel.mp3-tech.org/mp3infotag.html) ; Hydrogenaudio Knowledgebase, « Gapless playback » ; spécification ISO/IEC 11172-3 (MPEG-1 Layer III).
+Ce qu'on y lit : un MP3 commence et finit par quelques centaines d'échantillons de silence ajoutés par l'encodeur (délai d'environ 576 + 529 échantillons, plus le remplissage de la dernière trame). L'en-tête « Info/Xing » écrit par LAME donne ces deux valeurs exactes ; un lecteur qui les lit peut couper ces silences et enchaîner deux titres d'un même album sans blanc audible. Les navigateurs ne le font pas tous seuls avec l'élément audio.
+Idée DOZE (P3) : quand les MP3 d'origine de Suno seront remis dans DOZE (import du .zip, 6.19.9), lire cet en-tête et utiliser le moteur Web Audio pour un enchaînement sans coupure dans le « Mode album » ; à mesurer sur iPhone avant de l'activer.
