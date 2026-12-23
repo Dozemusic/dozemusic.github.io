@@ -166,3 +166,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Trop de pub » « l'appli met une éternité à s'ouvrir » 😩 → DOZE : 0 pub, ouverture direct, téléchargement gratuit 🔥 #senegal #nigeria #civ #doze
+
+## 23 décembre 2026
+**WhatsApp**
+> Pas de carte bancaire ? Pas besoin. DOZE est gratuit, sans abonnement et sans pub qui mange ton forfait 📶 https://dozemusic.github.io/
+
+**Facebook**
+> La musique ne devrait pas coûter plus cher que ton forfait. DOZE : gratuit, sans abonnement, téléchargement pour écouter hors connexion. https://dozemusic.github.io/
+
+**TikTok**
+> « Trop cher », « trop de pub qui consomme mes données » 😩 → DOZE : 0 €, 0 pub, 0 carte 🔥 #nigeria #senegal #civ #doze

@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.9";
+  const VERSION = "6.19.10";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -2736,7 +2736,10 @@
     }
     let persisted = null; try { persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch {}
     const c = navigator.connection, frugal = c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ""));
-    S.offCheck = { total: ids.length, missing, at: Date.now(), persisted, waiting: !navigator.onLine || frugal };
+    // Place encore libre pour DOZE sur ce téléphone (estimation du navigateur, StorageManager.estimate) : prévient avant que
+    // de nouveaux téléchargements échouent faute de place. Valeur indicative ; absente si le navigateur ne la donne pas.
+    let free = null; try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && e.quota > 0) free = Math.max(0, e.quota - (e.usage || 0)); } } catch {}
+    S.offCheck = { total: ids.length, missing, at: Date.now(), persisted, free, waiting: !navigator.onLine || frugal };
     if (S.view === "bibliotheque") render();
     if (!missing.length || !repair || !navigator.onLine || frugal) return;
     for (const id of missing) {
@@ -2752,7 +2755,8 @@
   function offStatus() {
     const n = Object.keys(offline).length, k = S.offCheck; if (!k || k.total !== n) return "";
     const ok = n - k.missing.length;
-    if (!k.missing.length) return `<span class="off-ok">✓ ${ok}/${n} disponibles hors ligne${k.persisted ? " · protégés contre l'effacement automatique" : ""}</span>`;
+    const room = k.free == null ? "" : k.free < 200 * 1048576 ? `<br><span class="off-warn">⚠️ Plus que ${fmtSize(k.free)} de place pour DOZE sur ce téléphone : libère de l'espace avant de télécharger d'autres titres.</span>` : `<br><span class="off-room">Place encore libre pour DOZE : ${fmtSize(k.free)}</span>`;
+    if (!k.missing.length) return `<span class="off-ok">✓ ${ok}/${n} disponibles hors ligne${k.persisted ? " · protégés contre l'effacement automatique" : ""}</span>${room}`;
     return `<span class="off-warn">${ok}/${n} disponibles · ${plural(k.missing.length, "titre")} effacé${k.missing.length > 1 ? "s" : ""} par le téléphone, ${k.waiting ? "récupération dès que tu seras connecté en Wi-Fi ou 4G" : "récupération en cours…"}</span>`;
   }
   window.addEventListener("online", () => { if (S.offCheck && S.offCheck.missing.length) verifyOffline(); });

@@ -885,6 +885,7 @@ html, body, .main, .np { overflow-x: hidden; }
 
 /* Contrôle des téléchargements */
 .off-ok { color: #9BE3C6; font-weight: 600; }
+.off-room { color: var(--muted, #9aa0aa); font-size: .92em; }
 .off-warn { color: var(--gold); font-weight: 600; }
 
 /* Titre lu par le lecteur officiel de Suno : une seule barre de lecture (celle de Suno, dans la pochette). */

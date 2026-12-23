@@ -39,7 +39,7 @@ Plaintes : Amazon Music FR : coupures en plein morceau, « faux gratuit » (impo
 DOZE fait déjà : passage automatique au suivant si un titre est indisponible, mention « IA », zéro pub, paroles gratuites, boucle.
 
 - [ ] (P2) Prévenir quand un titre d'une playlist disparaît (masqué ou supprimé) au lieu de le retirer en silence, avec « titres similaires » — Apple Music GB
-- [ ] (P2) Espace de stockage des téléchargements visible (Mo utilisés, tout supprimer en un appui, limite au choix) — Tidal US
+- [x] (P2) Espace de stockage des téléchargements visible (Mo utilisés, tout supprimer en un appui, limite au choix) — Tidal US — place libre affichée en 6.19.10
 - [ ] (P3) Dossiers de playlists — Deezer BE
 - [ ] (P3) Fondu enchaîné réglable entre titres (0 à 12 s) — Tidal US
 
@@ -146,6 +146,13 @@ DOZE fait déjà : zéro pub, téléchargement gratuit pour écouter hors ligne,
 
 - [x] (P1) Import du .zip « Download All » de Suno dans « Remplacer les sons » : plus besoin de décompresser — fait en 6.19.9
 - [ ] (P3) Sans-coupure MP3 : lire le délai et le remplissage de l'encodeur (en-tête LAME « Info ») pour enchaîner les titres d'un album sans blanc — SON.md 22 déc.
+
+## Veille du 23 décembre 2026 (avis App Store : Audiomack CI, YouTube Music SN, Deezer NG ; Boomplay NG vide)
+Plaintes : Audiomack CI : « trop de pub, qui consomme mes données », impossible de payer l'abonnement avec une carte prépayée. YouTube Music SN : « pourquoi nous obliger au premium » pour continuer la lecture, envie d'enchaînements entre les titres, et de chercher un titre à l'intérieur de la playlist en cours. Deezer NG : « beaucoup trop cher », prix non adaptés au pays, appli qui se ferme souvent.
+DOZE fait déjà : gratuit sans abonnement ni carte, zéro pub (donc zéro donnée gaspillée), lecture continue écran verrouillé. Idée retenue : chercher dans une playlist ; espace de stockage visible (fait ce jour).
+
+- [x] (P2) Espace de stockage des téléchargements visible : place encore libre pour DOZE et alerte sous 200 Mo — fait en 6.19.10
+- [ ] (P2) Recherche à l'intérieur d'une playlist ou d'une page d'artiste — YouTube Music SN
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)
