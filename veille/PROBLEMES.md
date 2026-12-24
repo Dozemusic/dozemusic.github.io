@@ -74,3 +74,4 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
   - 15 déc. : pages de partage et sitemap régénérés.
 
 - [corrigé v6.12.2] Signature radio inaudible sur iPhone → jouée sur le lecteur principal aux transitions (garde 9,5 s, reprise automatique du titre suivant).
+  Veille du 24 déc. (robot) : d'après web.dev (« The service worker lifecycle ») et MDN (ServiceWorkerRegistration.update), le navigateur revérifie sw.js à chaque ouverture de page et au plus tard toutes les 24 h, sans le cache HTTP ; une appli installée sur l'écran d'accueil d'iPhone qui reste en mémoire ne « rouvre » pas la page, d'où l'appel manuel reg.update() au retour dans l'appli, déjà fait par DOZE (6.7.1). Rien à changer ; reste à confirmer avec un téléphone réel qui n'aurait pas été ouvert depuis longtemps.

@@ -176,3 +176,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Trop cher », « trop de pub qui consomme mes données » 😩 → DOZE : 0 €, 0 pub, 0 carte 🔥 #nigeria #senegal #civ #doze
+
+## 24 décembre 2026
+**WhatsApp**
+> Joyeux Noël 🎄 Ta playlist de fête est sur DOZE : gratuite, sans pub, et tu retrouves n'importe quel son en tapant deux lettres 🔎 https://dozemusic.github.io/
+
+**Facebook**
+> Pour les fêtes, la musique sans pub et sans abonnement. Crée ta playlist sur DOZE et partage-la à toute la famille. https://dozemusic.github.io/
+
+**TikTok**
+> « On ne peut même pas chercher dans sa playlist » 😩 → DOZE : tu tapes « ete », il trouve « Été doré » 🔥 gratuit, 0 pub #noel #civ #nigeria #doze

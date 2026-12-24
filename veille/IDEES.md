@@ -152,7 +152,14 @@ Plaintes : Audiomack CI : « trop de pub, qui consomme mes données », impossib
 DOZE fait déjà : gratuit sans abonnement ni carte, zéro pub (donc zéro donnée gaspillée), lecture continue écran verrouillé. Idée retenue : chercher dans une playlist ; espace de stockage visible (fait ce jour).
 
 - [x] (P2) Espace de stockage des téléchargements visible : place encore libre pour DOZE et alerte sous 200 Mo — fait en 6.19.10
-- [ ] (P2) Recherche à l'intérieur d'une playlist ou d'une page d'artiste — YouTube Music SN
+- [x] (P2) Recherche à l'intérieur d'une playlist ou d'une page d'artiste — YouTube Music SN — fait en 6.19.11
+
+## Veille du 24 décembre 2026 (avis App Store : Tidal ZA, Apple Music CI, SoundCloud NG ; Boomplay UG vide)
+Plaintes et compliments : Tidal ZA : « on ne peut pas chercher dans les playlists », trop de demandes de note qui reviennent, appli payée mais seulement des extraits. Apple Music CI (très bien noté) : « faites une réduction sur les abonnements », mixage apprécié. SoundCloud NG : messages entre utilisateurs trop limités, sinon « le meilleur pour trouver des artistes underground ».
+DOZE fait déjà : gratuit, aucune demande de note qui s'impose, titres complets. Idée retenue : chercher dans une playlist (fait ce jour).
+
+- [x] (P2) Recherche à l'intérieur d'une playlist ou d'une page d'artiste (titre, artiste ou genre, sans accents ; Échap pour effacer) — YouTube Music SN, Tidal ZA — fait en 6.19.11
+- [ ] (P3) Chercher une playlist par son nom dans « Ajouter à une playlist » quand on en a beaucoup — Tidal ZA
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)

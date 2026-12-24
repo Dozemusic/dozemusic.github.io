@@ -886,6 +886,12 @@ html, body, .main, .np { overflow-x: hidden; }
 /* Contrôle des téléchargements */
 .off-ok { color: #9BE3C6; font-weight: 600; }
 .off-room { color: var(--muted, #9aa0aa); font-size: .92em; }
+.list-filter { position: relative; display: flex; align-items: center; gap: .5rem; margin: .25rem 0 .75rem; max-width: 26rem; }
+.list-filter svg { position: absolute; left: .75rem; width: 1.1rem; height: 1.1rem; fill: var(--muted, #9aa0aa); pointer-events: none; }
+.list-filter input { flex: 1; min-width: 0; padding: .6rem .9rem .6rem 2.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: inherit; font: inherit; }
+.list-filter input:focus { outline: 2px solid var(--gold, #E8B64C); outline-offset: 1px; }
+.list-filter .lf-none { position: absolute; top: 100%; left: .9rem; margin-top: .35rem; color: var(--muted, #9aa0aa); font-size: .9em; }
+.row-t[hidden] { display: none !important; }
 .off-warn { color: var(--gold); font-weight: 600; }
 
 /* Titre lu par le lecteur officiel de Suno : une seule barre de lecture (celle de Suno, dans la pochette). */

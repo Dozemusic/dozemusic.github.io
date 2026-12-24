@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.10";
+  const VERSION = "6.19.11";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -748,7 +748,7 @@
           <button class="btn" type="button" data-share-list>Partager</button>
           ${owner ? `<button class="btn" type="button" data-rename-list>Renommer</button><button class="btn" type="button" data-delete-list>Supprimer</button>` : mine ? "" : `<button class="btn" type="button" data-save-list>Enregistrer</button>`}
         </div>
-        ${list.length ? rows(list, "pl", { removable: owner }) : `<div class="empty">${owner ? "Ajoute des titres avec le menu ⋮ d'une chanson, puis « Ajouter à une playlist »." : "Cette playlist est vide."}</div>`}`;
+        ${list.length ? listFilter("pl", list.length, "cette playlist") + rows(list, "pl", { removable: owner }) : `<div class="empty">${owner ? "Ajoute des titres avec le menu ⋮ d'une chanson, puis « Ajouter à une playlist »." : "Cette playlist est vide."}</div>`}`;
     },
     artiste() {
       const name = S.param || "";
@@ -760,7 +760,7 @@
           ${imgTag(list[0], "ph-art")}
           <div class="ph-text"><span class="eyebrow">Artiste</span><h1>${esc(name)}</h1><span class="stats">${plural(list.length, "titre")} · ${plural(plays, "écoute")}</span></div></div>
         <div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="artist">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="artist">${shuffleIcon} Aléatoire</button>${offBtn(list, "artist")}<button class="btn" type="button" data-share-artist><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2 .8L8.9 12.7a3 3 0 0 0 0-1.4L16 7.2A3 3 0 1 0 15 5l.1.7L8 9.8a3 3 0 1 0 0 4.4l7.1 4.2-.1.6a3 3 0 1 0 3-3"/></svg> Partager</button></div>
-        ${rows(list.sort((x, y) => y.plays - x.plays), "artist", { noArtist: true })}
+        ${listFilter("artist", list.length, "les titres de " + name)}${rows(list.sort((x, y) => y.plays - x.plays), "artist", { noArtist: true })}
         <section class="stats-box" id="stats" aria-live="polite"></section>`;
     },
     genre() {
@@ -910,6 +910,24 @@
     }
   };
 
+  // Recherche dans une playlist ou une page d'artiste (6.19.11) : filtre les lignes sans redessiner.
+  function listFilter(ctx, n, what) {
+    if (n < 7) return "";
+    const key = S.view + ":" + (S.param || ""), q = S.lf && S.lf.key === key ? S.lf.q : "";
+    return `<div class="list-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5.4 5.4-1.4 1.4-5.4-5.4A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9"/></svg><input type="search" data-list-filter="${ctx}" value="${esc(q)}" placeholder="Chercher dans ${esc(what)}" aria-label="Chercher dans ${esc(what)}" enterkeyhint="search" autocomplete="off"><span class="lf-none" role="status" hidden>Aucun titre ne correspond.</span></div>`;
+  }
+  function applyListFilter(input) {
+    const ctx = input.dataset.listFilter, q = norm(input.value), list = S.ctx[ctx] || [];
+    S.lf = { key: S.view + ":" + (S.param || ""), q: input.value };
+    let shown = 0;
+    document.querySelectorAll(`#view .row-t[data-ctx="${ctx}"]`).forEach(el => {
+      const t = list[+el.dataset.i]; const ok = !q || !!t && norm([t.title, t.artist, t.genre].join(" ")).includes(q);
+      el.hidden = !ok; if (ok) shown++;
+    });
+    const none = input.parentNode.querySelector(".lf-none"); if (none) none.hidden = shown > 0;
+  }
+  $("view").addEventListener("input", e => { const f = e.target.closest("[data-list-filter]"); if (f) applyListFilter(f); });
+  $("view").addEventListener("keydown", e => { const f = e.target.closest("[data-list-filter]"); if (f && e.key === "Escape" && f.value) { e.preventDefault(); f.value = ""; applyListFilter(f); } });
   function render() {
     $("setup").hidden = ready;
     S.ctx = {};
@@ -923,6 +941,7 @@
     if (v === "avis") loadReviews();
     if (v === "orbite") orbMount();
     if (v === "artiste") loadStats(S.param);
+    const lfIn = document.querySelector("#view [data-list-filter]"); if (lfIn && lfIn.value) applyListFilter(lfIn);
     if (v === "rechercher") { const q = $("q"); q.oninput = e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; const pos = q.selectionStart; render(); const nq = $("q"); nq.focus(); nq.setSelectionRange(pos, pos); }, 250); }; }
   }
   let qTimer;
