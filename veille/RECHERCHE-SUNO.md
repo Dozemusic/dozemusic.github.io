@@ -286,3 +286,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-25 14 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-25 15 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-25 16 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-25 17 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
