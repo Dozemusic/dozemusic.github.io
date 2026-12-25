@@ -159,7 +159,14 @@ Plaintes et compliments : Tidal ZA : « on ne peut pas chercher dans les playlis
 DOZE fait déjà : gratuit, aucune demande de note qui s'impose, titres complets. Idée retenue : chercher dans une playlist (fait ce jour).
 
 - [x] (P2) Recherche à l'intérieur d'une playlist ou d'une page d'artiste (titre, artiste ou genre, sans accents ; Échap pour effacer) — YouTube Music SN, Tidal ZA — fait en 6.19.11
-- [ ] (P3) Chercher une playlist par son nom dans « Ajouter à une playlist » quand on en a beaucoup — Tidal ZA
+- [x] (P3) Chercher une playlist par son nom dans « Ajouter à une playlist » quand on en a beaucoup — Tidal ZA — fait en 6.19.12
+
+## Veille du 25 décembre 2026 (avis App Store : YouTube Music KE, Deezer CM, Spotify MA, SoundCloud GH)
+Plaintes : YouTube Music KE : impossible de changer l'image d'une playlist (carré gris), pas de lecture en arrière-plan en gratuit, demande d'un égaliseur et du son sans perte. Deezer CM : « censée être gratuite » mais abonnement exigé dès la création du compte, beaucoup de titres connus introuvables. Spotify MA : « trop limité sans premium », trop de pubs. SoundCloud GH : réseau signalé absent alors que la connexion marche ; « pas gratuit pour les jeunes artistes ».
+DOZE fait déjà : écoute libre sans compte ni abonnement, égaliseur, lecture écran verrouillé, publication gratuite pour les artistes. Idée retenue : chercher une playlist dans « Ajouter à une playlist » (fait ce jour).
+
+- [x] (P3) Chercher une playlist par son nom dans « Ajouter à une playlist » (dès 6 playlists, liste qui défile, Entrée ajoute quand il n'en reste qu'une) — Tidal ZA — fait en 6.19.12
+- [ ] (P3) Image de playlist au choix (photo du téléphone) — YouTube Music KE
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)

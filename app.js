@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.11";
+  const VERSION = "6.19.12";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -1068,7 +1068,20 @@
       if (a === "radio") { startRadio(t); closeMenu(); return; }
       if (a === "fixsound") { closeMenu(); fixSound(); return; }
       if (a === "dedic") { S.dedTrack = t; closeMenu(); openSheet("dedic"); return; }
-      if (a === "addlist") { const own = myLists.filter(x => x.key); closeMenu(); openMenu(btn, t, own.map(x => `<button type="button" data-a="to:${esc(x.id)}">${esc(x.name)}</button>`).join("") + (own.length ? '<div class="sep"></div>' : "") + '<button type="button" data-a="tonew">+ Nouvelle playlist…</button>'); return; }
+      if (a === "addlist") {
+        const own = myLists.filter(x => x.key), many = own.length >= 6; closeMenu();
+        // 6.19.12 : avec beaucoup de playlists, champ de recherche et liste qui défile (avis Tidal ZA).
+        const list = own.map(x => `<button type="button" data-a="to:${esc(x.id)}">${esc(x.name)}</button>`).join("");
+        openMenu(btn, t, (many ? `<input type="search" class="menu-find" placeholder="Chercher une playlist" aria-label="Chercher une playlist" autocomplete="off" enterkeyhint="search"><div class="menu-lists">${list}</div><span class="menu-none" role="status" hidden>Aucune playlist ne correspond.</span>` : list) + (own.length ? '<div class="sep"></div>' : "") + '<button type="button" data-a="tonew">+ Nouvelle playlist…</button>');
+        const f = menuEl && menuEl.querySelector(".menu-find");
+        if (f) {
+          const items = [...menuEl.querySelectorAll('.menu-lists [data-a^="to:"]')];
+          f.oninput = () => { const q = norm(f.value); let n = 0; items.forEach(b => { const ok = !q || norm(b.textContent).includes(q); b.hidden = !ok; if (ok) n++; }); menuEl.querySelector(".menu-none").hidden = n > 0; };
+          f.onkeydown = ev => { if (ev.key === "Enter") { const vis = items.filter(b => !b.hidden); if (vis.length === 1) { ev.preventDefault(); vis[0].click(); } } };
+          if (matchMedia("(pointer: fine)").matches) f.focus();
+        }
+        return;
+      }
       if (a && a.startsWith("to:")) editList(a.slice(3), ids => ids.includes(t.id) ? ids : [...ids, t.id], null, "Ajouté à « %s »");
       if (a === "tonew") newList([t.id]);
       if (a === "report") {

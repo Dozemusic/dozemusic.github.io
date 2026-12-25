@@ -242,6 +242,11 @@ input[type=range] { accent-color: var(--gold); height: 4px; cursor: pointer; }
 .menu button:hover { background: rgba(255, 255, 255, .08); }
 .menu .danger { color: var(--danger); }
 .menu .sep { height: 1px; background: var(--line); margin: 4px 0; }
+.menu .menu-find { margin: 2px 2px 6px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: inherit; font: inherit; min-width: 0; }
+.menu .menu-find:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.menu .menu-lists { display: grid; max-height: min(50vh, 320px); overflow-y: auto; overscroll-behavior: contain; }
+.menu .menu-lists button[hidden] { display: none; }
+.menu .menu-none { padding: 8px 12px; color: var(--muted); font-size: .92em; }
 .toast { white-space: normal; text-align: center; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--player-h) + var(--tab-h) + env(safe-area-inset-bottom, 0px) + 16px); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-weight: 600; z-index: 70; max-width: calc(100% - 32px); }
 
 /* ---------- téléphone ---------- */

@@ -186,3 +186,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « On ne peut même pas chercher dans sa playlist » 😩 → DOZE : tu tapes « ete », il trouve « Été doré » 🔥 gratuit, 0 pub #noel #civ #nigeria #doze
+
+## 25 décembre 2026
+**WhatsApp**
+> Joyeux Noël 🎄 Écoute toute la journée sans pub et sans abonnement, même sans compte : https://dozemusic.github.io/
+
+**Facebook**
+> Ce Noël, offre à tes proches une appli de musique 100 % gratuite. Pas de carte, pas d'abonnement, pas de pub. DOZE : https://dozemusic.github.io/
+
+**TikTok**
+> « Censée être gratuite… mais abonnement obligatoire » 😩 → DOZE : gratuit pour de vrai, même sans compte 🎄🔥 #noel #cameroun #civ #doze

@@ -98,3 +98,8 @@ Idée DOZE (P3) : le fondu enchaîné réglable (0 à 12 s, demandé chez Tidal 
 Sources : Unicode, UAX #15 « Unicode Normalization Forms » (décomposition NFD) ; MDN, String.prototype.normalize() et Intl.Collator (option sensitivity: "base") ; WAI-ARIA Authoring Practices, rôle « status » pour annoncer un résultat vide.
 Ce qu'on y lit : en décomposant « é » en « e » + accent (NFD) puis en retirant les accents, « ete » retrouve « Été doré » ; c'est la façon recommandée de comparer des textes en français sans tenir compte des accents ni des majuscules. Un message « aucun résultat » doit être annoncé aux lecteurs d'écran par une zone role="status".
 Appliqué ce jour dans DOZE (6.19.11) : recherche dans une playlist ou une page d'artiste. Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
+
+### 25 décembre 2026 — Menus avec recherche (« combobox ») accessibles au clavier et au toucher
+Sources : WAI-ARIA Authoring Practices Guide, motif « Combobox » et motif « Menu Button » (W3C) ; MDN, attribut enterkeyhint et média CSS « pointer » ; MDN, propriété overscroll-behavior.
+Ce qu'on y lit : quand une liste de choix devient longue, un champ de filtre en tête permet de la réduire en tapant ; la touche Entrée valide quand un seul choix reste, Échap ferme ; sur téléphone, on évite de faire surgir le clavier tout seul (focus automatique seulement avec une souris, « pointer: fine ») ; la liste doit défiler sans faire défiler la page derrière (overscroll-behavior: contain).
+Appliqué ce jour dans DOZE (6.19.12) : recherche dans « Ajouter à une playlist ». Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
