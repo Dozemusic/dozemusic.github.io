@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.12";
+  const VERSION = "6.19.13";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -12,6 +12,9 @@
     get(k, d) { try { const v = localStorage.getItem("ecrin." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("ecrin." + k, JSON.stringify(v)); } catch {} }
   };
+  // 6.19.13 : image de playlist choisie par son propriétaire (gardée sur ce téléphone, 256 px).
+  let plCovers = store.get("plcovers", {});
+  const plCoverImg = id => plCovers[id] ? `<img class="pl-cover" src="${plCovers[id]}" alt="">` : "";
   const favs = new Set(store.get("favs", []));
   let myLists = store.get("playlists", []);
   // Corbeille : playlists supprimées et coups de cœur retirés, récupérables 30 jours (plainte Apple Music « 400 sons disparus »)
@@ -728,7 +731,7 @@
         ${Object.keys(offline).length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="off">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="off">${shuffleIcon} Aléatoire</button></div>${rows(Object.values(offline).sort((a, b) => b.at - a.at).map(o => byId(o.t.id) || o.t), "off")}`
           : `<div class="empty">Touche ⋮ sur une chanson puis « Télécharger », ou le bouton ⬇ dans le lecteur.</div>`}
         <div class="sec-head"><div><h2>Mes playlists</h2><p>Partage-les avec un simple lien</p></div><button class="link" type="button" data-newlist>+ Nouvelle playlist</button></div>
-        ${myLists.length ? `<div class="shelf">${myLists.map(pl => `<div class="card" data-open-list="${esc(pl.id)}" role="button" tabindex="0"><div class="art playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg></div><strong>${esc(pl.name)}</strong><span class="sub">${pl.key ? "Ma playlist" : "Enregistrée"}</span></div>`).join("")}</div>`
+        ${myLists.length ? `<div class="shelf">${myLists.map(pl => `<div class="card" data-open-list="${esc(pl.id)}" role="button" tabindex="0"><div class="art playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg>${plCoverImg(pl.id)}</div><strong>${esc(pl.name)}</strong><span class="sub">${pl.key ? "Ma playlist" : "Enregistrée"}</span></div>`).join("")}</div>`
           : `<div class="empty">Crée une playlist, puis ajoute des titres avec le menu ⋮ d'une chanson.</div>`}
         ${h.length ? `<div class="sec-head"><div><h2>Historique</h2><p>Tes dernières écoutes</p></div></div>${rows(h.slice(0, 30), "hist")}` : ""}
         ${trashHtml()}`;
@@ -741,12 +744,12 @@
       const owner = !!(mine && mine.key);
       const list = pl.tracks.map(byId).filter(Boolean);
       return mobileBrand + `<div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg, ${genreColors(pl.name)[0]}, #0F121B 80%)"></div>
-          <div class="ph-art square playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg></div>
+          <div class="ph-art square playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg>${plCoverImg(pl.id)}</div>
           <div class="ph-text"><span class="eyebrow">Playlist</span><h1>${esc(pl.name)}</h1><span class="stats">${plural(list.length, "titre")}</span></div></div>
         <div class="page-actions">
           ${list.length ? `<button class="btn btn-gold" type="button" data-play-ctx="pl">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="pl">${shuffleIcon} Aléatoire</button>${offBtn(list, "pl")}` : ""}
           <button class="btn" type="button" data-share-list>Partager</button>
-          ${owner ? `<button class="btn" type="button" data-rename-list>Renommer</button><button class="btn" type="button" data-delete-list>Supprimer</button>` : mine ? "" : `<button class="btn" type="button" data-save-list>Enregistrer</button>`}
+          ${owner ? `<button class="btn" type="button" data-rename-list>Renommer</button><button class="btn" type="button" data-list-cover>${plCovers[pl.id] ? "Changer l'image" : "Image"}</button>${plCovers[pl.id] ? '<button class="btn" type="button" data-list-cover-del>Retirer l\'image</button>' : ""}<button class="btn" type="button" data-delete-list>Supprimer</button>` : mine ? "" : `<button class="btn" type="button" data-save-list>Enregistrer</button>`}
         </div>
         ${list.length ? listFilter("pl", list.length, "cette playlist") + rows(list, "pl", { removable: owner }) : `<div class="empty">${owner ? "Ajoute des titres avec le menu ⋮ d'une chanson, puis « Ajouter à une playlist »." : "Cette playlist est vide."}</div>`}`;
     },
@@ -928,6 +931,22 @@
   }
   $("view").addEventListener("input", e => { const f = e.target.closest("[data-list-filter]"); if (f) applyListFilter(f); });
   $("view").addEventListener("keydown", e => { const f = e.target.closest("[data-list-filter]"); if (f && e.key === "Escape" && f.value) { e.preventDefault(); f.value = ""; applyListFilter(f); } });
+  function pickListCover(id) {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = async () => {
+      const file = inp.files && inp.files[0]; if (!file) return;
+      try {
+        const bmp = await createImageBitmap(file); const side = Math.min(bmp.width, bmp.height), N = 256;
+        const c = document.createElement("canvas"); c.width = c.height = N;
+        c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
+        const url = c.toDataURL("image/jpeg", 0.82); bmp.close && bmp.close();
+        const next = { ...plCovers, [id]: url };
+        try { localStorage.setItem("ecrin.plcovers", JSON.stringify(next)); } catch { toast("Plus assez de place sur ce téléphone pour l'image."); return; }
+        plCovers = next; render(); toast("Image de la playlist enregistrée sur ce téléphone");
+      } catch { toast("Cette image ne peut pas être ouverte. Essaie une photo JPG ou PNG."); }
+    };
+    inp.click();
+  }
   function render() {
     $("setup").hidden = ready;
     S.ctx = {};
@@ -983,6 +1002,8 @@
     const ol = e.target.closest("[data-open-list]"); if (ol) { openList(ol.dataset.openList); return; }
     const rm = e.target.closest("[data-remove]"); if (rm) { editList(S.list.id, ids => ids.filter((_, k) => k !== +rm.dataset.remove)); return; }
     if (e.target.closest("[data-share-list]")) { shareList(S.list); return; }
+    if (e.target.closest("[data-list-cover]")) { pickListCover(S.list.id); return; }
+    if (e.target.closest("[data-list-cover-del]")) { delete plCovers[S.list.id]; store.set("plcovers", plCovers); render(); toast("Image retirée"); return; }
     if (e.target.closest("[data-rename-list]")) { const n = prompt("Nouveau nom de la playlist", S.list.name); if (n && n.trim()) editList(S.list.id, ids => ids, n.trim().slice(0, 80)); return; }
     if (trashAct(e)) return;
     if (e.target.closest("[data-delete-list]")) { deleteList(e.target.closest("[data-delete-list]")); return; }

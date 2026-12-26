@@ -166,7 +166,14 @@ Plaintes : YouTube Music KE : impossible de changer l'image d'une playlist (carr
 DOZE fait déjà : écoute libre sans compte ni abonnement, égaliseur, lecture écran verrouillé, publication gratuite pour les artistes. Idée retenue : chercher une playlist dans « Ajouter à une playlist » (fait ce jour).
 
 - [x] (P3) Chercher une playlist par son nom dans « Ajouter à une playlist » (dès 6 playlists, liste qui défile, Entrée ajoute quand il n'en reste qu'une) — Tidal ZA — fait en 6.19.12
-- [ ] (P3) Image de playlist au choix (photo du téléphone) — YouTube Music KE
+- [x] (P3) Image de playlist au choix (photo du téléphone) — YouTube Music KE — fait en 6.19.13
+
+## Veille du 26 décembre 2026 (avis App Store : Apple Music SN, Spotify BJ, Audiomack TZ, SoundCloud ZA ; Deezer MA et Tidal KE vides)
+Plaintes et compliments : Apple Music SN : « le prix est un peu trop élevé », demande de pouvoir écouter sans connexion. Spotify BJ (très bien noté) : artistes locaux appréciés. Audiomack TZ : « trop de pubs inutiles », « réduisez les pubs, vous avez l'air bon marché ». SoundCloud ZA : apprécié parce qu'il y a « peu de pubs » et qu'on y trouve des pépites oubliées.
+DOZE fait déjà : gratuit, zéro pub, écoute hors connexion des titres téléchargés. Idée retenue : personnaliser ses playlists (image au choix, demandée chez YouTube Music KE) — fait ce jour.
+
+- [x] (P3) Image de playlist au choix (photo du téléphone, recadrée en carré 256 px, gardée sur ce téléphone ; « Retirer l'image » pour revenir au dégradé) — YouTube Music KE — fait en 6.19.13
+- [ ] (P3) Garder l'image de playlist aussi sur les autres appareils (stockage Supabase, seulement pour le propriétaire)
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)

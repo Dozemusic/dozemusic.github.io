@@ -196,3 +196,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Censée être gratuite… mais abonnement obligatoire » 😩 → DOZE : gratuit pour de vrai, même sans compte 🎄🔥 #noel #cameroun #civ #doze
+
+## 26 décembre 2026
+**WhatsApp**
+> Ta playlist, ta photo 📸 Sur DOZE tu mets l'image que tu veux sur tes playlists. Gratuit, sans pub : https://dozemusic.github.io/
+
+**Facebook**
+> Fais une playlist des fêtes, mets ta photo de famille dessus et partage-la. DOZE, la musique gratuite et sans pub : https://dozemusic.github.io/
+
+**TikTok**
+> « Trop de pubs inutiles » 😩 → DOZE : 0 pub, et ta playlist avec TA photo 📸🔥 #tanzania #senegal #benin #doze

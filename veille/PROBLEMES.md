@@ -4,6 +4,10 @@ Chaque passage, le robot choisit un problème ouvert, cherche des solutions (doc
 
 ## Ouverts
 
+- [ ] **Place limitée du stockage local du navigateur (localStorage)** — risque noté le 26 décembre 2026 par le robot, en ajoutant les images de playlist.
+  Constat : le localStorage d'un site est limité à environ 5 Mo (MDN, « Storage quotas and eviction criteria ») ; DOZE y garde réglages, playlists, coups de cœur, corbeille et maintenant les images de playlist. Une écriture refusée (QuotaExceededError) était ignorée sans message par store.set.
+  Fait en 6.19.13 : images réduites à 256 px en JPEG (quelques dizaines de Ko), écriture vérifiée, message clair « Plus assez de place » si elle échoue. Piste suivante si besoin : déplacer les images dans IndexedDB ou le cache, beaucoup plus grands.
+
 - [x] **Lien d'une page d'artiste partagé sans image** (constaté le 21 déc. par le robot) : le lien ?a=<nom> de 6.19.7 s'affichait sur WhatsApp sans photo, car les messageries lisent les balises Open Graph sans exécuter le JavaScript (ogp.me). Corrigé en 6.19.8 : pages statiques a/<nom>.html générées par partage.py avec photo et description, renvoi vers l'appli ; 404.html renvoie aussi les pages d'artistes pas encore générées.
 
 - [ ] **Page blanche et lenteur à l'ouverture** — signalé par Charles le 1er décembre 2026.

@@ -103,3 +103,8 @@ Appliqué ce jour dans DOZE (6.19.11) : recherche dans une playlist ou une page 
 Sources : WAI-ARIA Authoring Practices Guide, motif « Combobox » et motif « Menu Button » (W3C) ; MDN, attribut enterkeyhint et média CSS « pointer » ; MDN, propriété overscroll-behavior.
 Ce qu'on y lit : quand une liste de choix devient longue, un champ de filtre en tête permet de la réduire en tapant ; la touche Entrée valide quand un seul choix reste, Échap ferme ; sur téléphone, on évite de faire surgir le clavier tout seul (focus automatique seulement avec une souris, « pointer: fine ») ; la liste doit défiler sans faire défiler la page derrière (overscroll-behavior: contain).
 Appliqué ce jour dans DOZE (6.19.12) : recherche dans « Ajouter à une playlist ». Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
+
+### 26 décembre 2026 — Réduire une photo dans le navigateur (createImageBitmap, canvas, JPEG)
+Sources : MDN, createImageBitmap() et CanvasRenderingContext2D.drawImage() (recadrage par rectangle source) ; MDN, HTMLCanvasElement.toDataURL() (paramètre de qualité JPEG) ; MDN, « Storage quotas and eviction criteria » (localStorage limité à environ 5 Mo par site).
+Ce qu'on y lit : createImageBitmap décode la photo hors du fil principal ; drawImage avec un rectangle source permet de recadrer au centre en carré ; un JPEG de 256 × 256 à qualité 0,8 pèse quelques dizaines de Ko au plus, ce qui tient largement dans le localStorage ; l'écriture peut échouer quand la place manque (QuotaExceededError), il faut donc l'attraper et prévenir.
+Appliqué ce jour dans DOZE (6.19.13) : image de playlist choisie par son propriétaire. Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
