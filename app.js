@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.13";
+  const VERSION = "6.19.14";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -13,6 +13,7 @@
     set(k, v) { try { localStorage.setItem("ecrin." + k, JSON.stringify(v)); } catch {} }
   };
   // 6.19.13 : image de playlist choisie par son propriétaire (gardée sur ce téléphone, 256 px).
+  // 6.19.14 : niveau du Volume nivelé au choix (Calme −19, Normal −14, Fort −11 LUFS).
   let plCovers = store.get("plcovers", {});
   const plCoverImg = id => plCovers[id] ? `<img class="pl-cover" src="${plCovers[id]}" alt="">` : "";
   const favs = new Set(store.get("favs", []));
@@ -2301,11 +2302,15 @@
     loudPending.delete(t.id);
     if (current() && current().id === t.id) { applyEq(); paintAi(); }
   }
-  // Gain vers −14 LUFS : on baisse sans limite raisonnable (−12 dB), on ne remonte que tant que la crête reste sous −1 dBFS (+6 dB max).
+  // Gain vers la cible choisie (−14 LUFS par défaut) : on baisse sans limite raisonnable (−12 dB), on ne remonte que tant que la crête reste sous −1 dBFS (+6 dB max).
   const sdb = v => (v < 0 ? "−" : v > 0 ? "+" : "") + String(Math.abs(v)).replace(".", ",");
+  // Niveau choisi (6.19.14) : Calme −19, Normal −14, Fort −11 LUFS, comme les trois réglages de Spotify.
+  const LOUD_T = [["Calme", -19], ["Normal", -14], ["Fort", -11]];
+  let loudT = (v => LOUD_T.some(x => x[1] === v) ? v : -14)(store.get("loudt", -14));
+  const lufsTxt = v => "−" + Math.abs(v);
   function loudOf(t) {
     const m = t && loud[t.id]; if (!m) return null;
-    const want = -14 - m[0], gain = Math.max(-12, Math.min(want, 6, -1 - m[1]));
+    const want = loudT - m[0], gain = Math.max(-12, Math.min(want, 6, -1 - m[1]));
     return { lufs: m[0], peak: m[1], gain: Math.round(gain * 10) / 10 };
   }
   // Lance un calcul lourd seulement quand la chanson joue déjà depuis un moment, et si elle est toujours en cours
@@ -2467,7 +2472,7 @@
     } else if (a && a.v === 0) s += `${s ? "<br>" : ""}Analyse impossible pour ce titre (lecteur externe ou fichier protégé).`;
     else if (!["soundcloud", "youtube"].includes(t.source)) s += `${s ? "<br>" : ""}<button class="link" type="button" data-analyze>Analyser ce titre</button>`;
     const L = FX.k.level && loudOf(t);
-    if (L) s += `${s ? "<br>" : ""}Volume nivelé : ${sdb(L.lufs).replace("+", "")} LUFS mesurés → <b>${sdb(L.gain)} dB</b> (cible −14 LUFS)`;
+    if (L) s += `${s ? "<br>" : ""}Volume nivelé : ${sdb(L.lufs).replace("+", "")} LUFS mesurés → <b>${sdb(L.gain)} dB</b> (cible ${lufsTxt(loudT)} LUFS)`;
     return s;
   }
   function paintAi() { const el = $("eq-ai-txt"); if (el) el.innerHTML = aiText(current()); }
@@ -2544,7 +2549,9 @@
           .map(([key, n, mn, mx, u, hint]) => `<label class="knob"><span><b>${n}</b><small>${hint}</small></span><input type="range" min="${mn}" max="${mx}" step="1" value="${k[key]}" data-knob="${key}" ${on ? "" : "disabled"}><output>${k[key]} ${u}</output></label>`).join("")}
         <div class="set-row col"><span><b>🎧 Confort casque</b><small>Chaque oreille entend un peu l'autre côté, comme devant des enceintes : moins de fatigue sur les longues écoutes, son moins « collé dans la tête ».</small></span>
           <div class="chips">${["Aucun", ...XFEED.slice(1).map(x => x.n)].map((n, i) => `<button class="chip${(k.xfeed | 0) === i ? " is-on" : ""}" type="button" data-xfeed="${i}" ${on ? "" : "disabled"}>${n}</button>`).join("")}</div></div>
-        <label class="set-row"><span><b>Volume nivelé</b><small>Chaque titre est mesuré et ramené à −14 LUFS (norme ITU-R BS.1770, la référence de Spotify) : même volume d'une chanson à l'autre, sans écraser les nuances.${(() => { const L = loudOf(current()); return L && k.level ? ` <b>Ce titre : ${sdb(L.lufs).replace("+", "")} LUFS → ${sdb(L.gain)} dB.</b>` : ""; })()}</small></span><input type="checkbox" class="switch" data-set="level" ${k.level ? "checked" : ""} ${on ? "" : "disabled"}></label>
+        <label class="set-row"><span><b>Volume nivelé</b><small>Chaque titre est mesuré et ramené au même niveau (norme ITU-R BS.1770, comme Spotify) : même volume d'une chanson à l'autre, sans écraser les nuances.${(() => { const L = loudOf(current()); return L && k.level ? ` <b>Ce titre : ${sdb(L.lufs).replace("+", "")} LUFS → ${sdb(L.gain)} dB.</b>` : ""; })()}</small></span><input type="checkbox" class="switch" data-set="level" ${k.level ? "checked" : ""} ${on ? "" : "disabled"}></label>
+        <div class="set-row col"><span><b>Niveau</b><small>Calme pour la nuit ou un son très dynamique, Fort dans le bruit (rue, voiture). Le Fort reste sous −1 dB de crête : jamais de saturation.</small></span>
+          <div class="chips">${LOUD_T.map(([n, v]) => `<button class="chip${loudT === v ? " is-on" : ""}" type="button" data-loudt="${v}" aria-pressed="${loudT === v}" ${on && k.level ? "" : "disabled"}>${n} <small>${lufsTxt(v)} LUFS</small></button>`).join("")}</div></div>
       </div>
       <details class="eq-fine"><summary>Réglage fin des 10 bandes</summary><div class="eq-bands">${BANDS.map(([f, , n], i) => `<label class="band"><span class="db">${g[i] > 0 ? "+" : ""}${g[i]} dB</span><input type="range" min="-12" max="12" step=".5" value="${g[i]}" data-band="${i}" aria-label="${n}" ${on ? "" : "disabled"}><span class="hz">${f >= 1000 ? f / 1000 + " k" : f} Hz</span><small>${n}</small></label>`).join("")}</div></details>
       <button class="btn" type="button" data-eq-reset ${on ? "" : "disabled"}>Tout remettre à zéro</button>`;
@@ -2709,6 +2716,9 @@
     const out = e.target.closest("[data-out]");
     if (out) { if (out.dataset.out === "airplay") audio.webkitShowPlaybackTargetPicker(); else audio.remote.prompt().catch(err => toast(err.name === "NotFoundError" ? "Aucun appareil trouvé sur ce réseau." : "Diffusion impossible depuis ce navigateur.")); return; }
     const pr = e.target.closest("[data-preset]"); if (pr) { FX.preset = pr.dataset.preset; store.set("eq", FX.preset); applyAutoEq(current()); renderSheet(); return; }
+    const lb = e.target.closest("[data-loudt]"); if (lb) { loudT = +lb.dataset.loudt; store.set("loudt", loudT); applyEq();
+      lb.parentElement.querySelectorAll("[data-loudt]").forEach(b => { b.classList.toggle("is-on", b === lb); b.setAttribute("aria-pressed", b === lb); });
+      toast("Volume nivelé : " + LOUD_T.find(x => x[1] === loudT)[0] + " (" + lufsTxt(loudT) + " LUFS)"); return; }
     const xb = e.target.closest("[data-xfeed]"); if (xb) { FX.k.xfeed = +xb.dataset.xfeed; saveKnobs(); applyEq(); xb.parentElement.querySelectorAll("[data-xfeed]").forEach(b => b.classList.toggle("is-on", b === xb)); toast(FX.k.xfeed ? "Confort casque : " + XFEED[FX.k.xfeed].n + (ORB.on ? " (en pause pendant Orbite)" : "") : "Confort casque coupé"); return; }
     if (e.target.closest("[data-ab]")) { FX.bypass = !FX.bypass; applyEq(); e.target.closest("[data-ab]").classList.toggle("is-on", FX.bypass); toast(FX.bypass ? "Son d'origine" : "Son DOZE"); return; }
     if (e.target.closest("[data-analyze]")) { ensureAnalysis(current()); return; }
@@ -2752,7 +2762,7 @@
     const s2 = e.target.closest("[data-set]"); if (!s2) return;
     if (s2.dataset.set === "fx") { FX.enabled = s2.checked; store.set("fx", FX.enabled); FX.bypass = false; if (FX.enabled) { fxGraph(); fxResume(); applyAutoEq(current()); } else fxTeardown(); }
     if (s2.dataset.set === "tonal") { FX.tonal = s2.checked; store.set("eqTonal", FX.tonal); applyEq(); paintAi(); return; }
-    if (s2.dataset.set === "level") { FX.k.level = s2.checked; saveKnobs(); applyEq(); if (FX.k.level) ensureLoudness(current()); return; }
+    if (s2.dataset.set === "level") { FX.k.level = s2.checked; saveKnobs(); applyEq(); document.querySelectorAll("[data-loudt]").forEach(b => b.disabled = !FX.k.level); if (FX.k.level) ensureLoudness(current()); return; }
     if (s2.dataset.set === "halo") { FX.halo = s2.checked; store.set("halo", FX.halo); }
     if (s2.dataset.set === "voice") { voiceOn = s2.checked; store.set("voice", voiceOn); }
     if (s2.dataset.set === "radio") { radioOn = s2.checked; store.set("radio", radioOn); renderQueue(); }

@@ -108,7 +108,7 @@ Plaintes : Spotify CM : file d'attente pénible sur mobile, pubs trop nombreuses
 DOZE fait déjà : zéro pub (même hors connexion), téléchargement en un appui, écoutes illimitées.
 
 - [x] (P2) Reprendre l'écoute à l'ouverture : file d'attente retrouvée, prête à jouer, sans démarrer toute seule — Deezer CI (« le mix repart de zéro ») — fait en 6.19.5
-- [ ] (P3) Choix du niveau de « Volume nivelé » comme Spotify : Calme (−19), Normal (−14), Fort (−11 LUFS) — SON.md 15 déc.
+- [x] (P3) Choix du niveau de « Volume nivelé » comme Spotify : Calme (−19), Normal (−14), Fort (−11 LUFS) — SON.md 15 déc. — fait en 6.19.14
 
 ### Veille du 16 décembre 2026 (avis App Store récents)
 Applis et pays : Boomplay (Ghana), Spotify (Côte d'Ivoire).
@@ -174,6 +174,14 @@ DOZE fait déjà : gratuit, zéro pub, écoute hors connexion des titres téléc
 
 - [x] (P3) Image de playlist au choix (photo du téléphone, recadrée en carré 256 px, gardée sur ce téléphone ; « Retirer l'image » pour revenir au dégradé) — YouTube Music KE — fait en 6.19.13
 - [ ] (P3) Garder l'image de playlist aussi sur les autres appareils (stockage Supabase, seulement pour le propriétaire)
+
+## Veille du 27 décembre 2026 (avis App Store : Spotify CI, Deezer SN, Audiomack GH ; YouTube Music CM vide) — passage fait à 17 h, la session était arrêtée à 1 h 37
+
+- Spotify CI : avis courts et positifs ; un abonné « famille » ajouté ne peut pas écouter normalement (formules compliquées). DOZE n'a pas d'abonnement : rien à gérer.
+- Deezer SN : « pas de mode gratuit en Afrique », « les téléchargements disparaissent quand l'abonnement s'arrête ». DOZE est gratuit partout, et les sons téléchargés restent sur le téléphone.
+- Audiomack GH : « trop de pubs, surtout quand on télécharge un son ». DOZE n'a aucune publicité, même pour télécharger (bon argument de promotion).
+- [ ] (P3) Rappeler sur la page d'accueil et dans les cartes de partage « gratuit, sans pub, même hors ligne » — Audiomack GH, Deezer SN
+- [x] (P3) Niveau du « Volume nivelé » au choix : Calme (−19), Normal (−14), Fort (−11 LUFS), comme Spotify — SON.md 15 déc. et 27 déc. — fait en 6.19.14
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)

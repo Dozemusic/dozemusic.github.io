@@ -206,3 +206,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Trop de pubs inutiles » 😩 → DOZE : 0 pub, et ta playlist avec TA photo 📸🔥 #tanzania #senegal #benin #doze
+
+## 27 décembre 2026
+**WhatsApp**
+> Le son trop fort la nuit ? Trop bas dans le taxi ? Sur DOZE tu choisis : Calme, Normal ou Fort, et toutes les chansons suivent. Gratuit, sans pub : https://dozemusic.github.io/
+
+**Facebook**
+> Sur certaines applis, les pubs arrivent même quand tu télécharges un son. Sur DOZE : zéro pub, gratuit partout en Afrique, et tes sons téléchargés restent sur ton téléphone. https://dozemusic.github.io/
+
+**TikTok**
+> « Pas de mode gratuit en Afrique » 😤 → DOZE : gratuit partout, 0 pub, volume réglé pour la nuit ou la rue 🔊🌙 #ghana #senegal #civ #doze
