@@ -312,3 +312,5 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-26 16 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-26 17 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-26 18 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-26 19 h → 2026-12-27 16 h | — | — | **Passages non faits** : la session était arrêtée (avis reçus en bloc à 17 h 11) ; rien n'a été testé pendant ce temps |
+| 2026-12-27 17 h | MP3/MP4 publics ; API officielle ; connecteur ; mise à l'abri | test HEAD ; web (Mubert nov. 2026, DMN juil. 2026) ; outils ; base | **Rien de nouveau** : 403 ; API toujours en bêta fermée sur formulaire, pas de clé publique ; connecteur absent ; 0/60 à l'abri |
