@@ -320,3 +320,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-27 21 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-27 22 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-27 23 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
+| 2026-12-28 00 h | MP3/MP4 publics ; export groupé officiel ; connecteur ; mise à l'abri | test HEAD ; web (aide Suno 2409921) ; outils ; base | **Rien de nouveau** : 403 ; export officiel inchangé (sélection + « Download All » en .zip, déjà importable dans DOZE depuis 6.19.9) ; les extensions trouvées ne sont pas de Suno, donc écartées ; connecteur absent ; 0/60 à l'abri |
