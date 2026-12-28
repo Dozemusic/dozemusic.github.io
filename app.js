@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.14";
+  const VERSION = "6.19.15";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -14,6 +14,7 @@
   };
   // 6.19.13 : image de playlist choisie par son propriétaire (gardée sur ce téléphone, 256 px).
   // 6.19.14 : niveau du Volume nivelé au choix (Calme −19, Normal −14, Fort −11 LUFS).
+  // 6.19.15 : recherche dans les coups de cœur et dans les téléchargements (un filtre par liste).
   let plCovers = store.get("plcovers", {});
   const plCoverImg = id => plCovers[id] ? `<img class="pl-cover" src="${plCovers[id]}" alt="">` : "";
   const favs = new Set(store.get("favs", []));
@@ -726,10 +727,10 @@
       const h = history.map(byId).filter(Boolean);
       return mobileBrand + `<div class="page-head"><div class="ph-bg" style="background:linear-gradient(135deg,#2E4A8C,#0F121B 75%)"></div>
           <div class="ph-text"><span class="eyebrow">Ma bibliothèque</span><h1>Coups de cœur</h1><span class="stats">${plural(f.length, "titre")} · gardés sur cet appareil, sans compte</span></div></div>
-        ${f.length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="favs">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="favs">${shuffleIcon} Aléatoire</button>${offBtn(f, "favs")}</div>${rows(f, "favs")}`
+        ${f.length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="favs">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="favs">${shuffleIcon} Aléatoire</button>${offBtn(f, "favs")}</div>${listFilter("favs", f.length, "tes coups de cœur")}${rows(f, "favs")}`
           : `<div class="empty">Touche le cœur à côté d'une chanson pour la retrouver ici.</div>`}
         <div class="sec-head"><div><h2>Téléchargés</h2><p>${Object.keys(offline).length ? plural(Object.keys(offline).length, "titre") + " · " + fmtSize(Object.values(offline).reduce((a, o) => a + (o.size || 0), 0)) + " · écoutables sans connexion" : "Écoute tes titres sans connexion, comme sur Deezer"}${offStatus() ? "<br>" + offStatus() : ""}</p></div></div>
-        ${Object.keys(offline).length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="off">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="off">${shuffleIcon} Aléatoire</button></div>${rows(Object.values(offline).sort((a, b) => b.at - a.at).map(o => byId(o.t.id) || o.t), "off")}`
+        ${Object.keys(offline).length ? `<div class="page-actions"><button class="btn btn-gold" type="button" data-play-ctx="off">${playIcon} Écouter</button><button class="btn" type="button" data-shuffle-ctx="off">${shuffleIcon} Aléatoire</button></div>${listFilter("off", Object.keys(offline).length, "tes téléchargements")}${rows(Object.values(offline).sort((a, b) => b.at - a.at).map(o => byId(o.t.id) || o.t), "off")}`
           : `<div class="empty">Touche ⋮ sur une chanson puis « Télécharger », ou le bouton ⬇ dans le lecteur.</div>`}
         <div class="sec-head"><div><h2>Mes playlists</h2><p>Partage-les avec un simple lien</p></div><button class="link" type="button" data-newlist>+ Nouvelle playlist</button></div>
         ${myLists.length ? `<div class="shelf">${myLists.map(pl => `<div class="card" data-open-list="${esc(pl.id)}" role="button" tabindex="0"><div class="art playlist-art" style="background:${genreBg(pl.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2V8h2v6.2a3 3 0 1 1-2 2.8z"/></svg>${plCoverImg(pl.id)}</div><strong>${esc(pl.name)}</strong><span class="sub">${pl.key ? "Ma playlist" : "Enregistrée"}</span></div>`).join("")}</div>`
@@ -917,12 +918,13 @@
   // Recherche dans une playlist ou une page d'artiste (6.19.11) : filtre les lignes sans redessiner.
   function listFilter(ctx, n, what) {
     if (n < 7) return "";
-    const key = S.view + ":" + (S.param || ""), q = S.lf && S.lf.key === key ? S.lf.q : "";
+    // 6.19.15 : un filtre par liste (la Bibliothèque en a deux : coups de cœur et téléchargés)
+    const key = S.view + ":" + (S.param || "") + ":" + ctx, q = S.lf && S.lf[key] || "";
     return `<div class="list-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5.4 5.4-1.4 1.4-5.4-5.4A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9"/></svg><input type="search" data-list-filter="${ctx}" value="${esc(q)}" placeholder="Chercher dans ${esc(what)}" aria-label="Chercher dans ${esc(what)}" enterkeyhint="search" autocomplete="off"><span class="lf-none" role="status" hidden>Aucun titre ne correspond.</span></div>`;
   }
   function applyListFilter(input) {
     const ctx = input.dataset.listFilter, q = norm(input.value), list = S.ctx[ctx] || [];
-    S.lf = { key: S.view + ":" + (S.param || ""), q: input.value };
+    S.lf = S.lf || {}; S.lf[S.view + ":" + (S.param || "") + ":" + ctx] = input.value;
     let shown = 0;
     document.querySelectorAll(`#view .row-t[data-ctx="${ctx}"]`).forEach(el => {
       const t = list[+el.dataset.i]; const ok = !q || !!t && norm([t.title, t.artist, t.genre].join(" ")).includes(q);
@@ -961,7 +963,7 @@
     if (v === "avis") loadReviews();
     if (v === "orbite") orbMount();
     if (v === "artiste") loadStats(S.param);
-    const lfIn = document.querySelector("#view [data-list-filter]"); if (lfIn && lfIn.value) applyListFilter(lfIn);
+    document.querySelectorAll("#view [data-list-filter]").forEach(lfIn => { if (lfIn.value) applyListFilter(lfIn); });
     if (v === "rechercher") { const q = $("q"); q.oninput = e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; const pos = q.selectionStart; render(); const nq = $("q"); nq.focus(); nq.setSelectionRange(pos, pos); }, 250); }; }
   }
   let qTimer;

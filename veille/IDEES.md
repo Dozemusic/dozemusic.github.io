@@ -92,7 +92,7 @@ Plaintes : Spotify KE : paiement Premium impossible, pubs répétées. Audiomack
 DOZE fait déjà : minuteur de sommeil, aléatoire partout, partage en un appui avec page de partage (6.13.0), lecture automatique réglable, paroles, aucun paiement.
 
 - [x] (P1) Rappel à l'admin pour mettre à l'abri les copies irremplaçables (pastille + message une fois par jour) — fait en 6.19.3
-- [ ] (P3) Vérifier que DOZE ne se met pas en pause à l'ouverture du centre de notifications iOS (événement « visibilitychange » / « pagehide ») — YouTube Music NG
+- [x] (P3) Vérifier que DOZE ne se met pas en pause à l'ouverture du centre de notifications iOS (événement « visibilitychange » / « pagehide ») — YouTube Music NG
 
 
 ## Veille du 14 décembre 2026 (avis App Store : Amazon Music GB, Spotify GH, Deezer CI, Tidal NG)
@@ -182,6 +182,12 @@ DOZE fait déjà : gratuit, zéro pub, écoute hors connexion des titres téléc
 - Audiomack GH : « trop de pubs, surtout quand on télécharge un son ». DOZE n'a aucune publicité, même pour télécharger (bon argument de promotion).
 - [ ] (P3) Rappeler sur la page d'accueil et dans les cartes de partage « gratuit, sans pub, même hors ligne » — Audiomack GH, Deezer SN
 - [x] (P3) Niveau du « Volume nivelé » au choix : Calme (−19), Normal (−14), Fort (−11 LUFS), comme Spotify — SON.md 15 déc. et 27 déc. — fait en 6.19.14
+
+## Veille du 28 décembre 2026 (avis App Store : Apple Music NG, SoundCloud CM ; Amazon Music KE et Boomplay NG vides, Tidal CI invalide)
+
+- Apple Music NG : « mes favoris et mes téléchargements ne jouent plus, pas disponible dans ma région » ; « les sons ne se téléchargent pas alors que j'ai de la place » ; abonnement payé via l'opérateur mais toujours « essai gratuit ». DOZE n'a ni abonnement ni restriction de pays ; les téléchargements restent sur le téléphone.
+- [x] (P3) Retrouver vite un son dans ses coups de cœur ou ses téléchargements quand la liste devient longue — Apple Music NG (favoris + téléchargements) — fait en 6.19.15
+- [x] (P3) Vérifier que DOZE ne se met pas en pause à l'ouverture du centre de notifications iOS — vérifié le 28 déc. : aucun code ne met en pause sur « visibilitychange » ou « pagehide » (on y reprend seulement le moteur audio et la liste)
 
 ## Son (voir SON.md)
 - [x] (P3) « Écoute saine » : rappel doux du temps d'écoute fort au casque (inspiré de la norme OMS-UIT H.870 ; DOZE ne connaît pas le volume réel du téléphone, donc simple rappel, pas de dosimètre) — SON.md 6 déc. — fait en 6.18.3 (« Rappel pour les oreilles », Réglages audio)

@@ -216,3 +216,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Pas de mode gratuit en Afrique » 😤 → DOZE : gratuit partout, 0 pub, volume réglé pour la nuit ou la rue 🔊🌙 #ghana #senegal #civ #doze
+
+## 28 décembre 2026
+**WhatsApp**
+> Tes coups de cœur et tes sons téléchargés, retrouvés en 2 lettres 🔎 DOZE, gratuit, sans pub, sans abonnement : https://dozemusic.github.io/
+
+**Facebook**
+> Astuce DOZE : ajoute l'appli sur ton écran d'accueil (bouton « Installer »). Tes sons téléchargés restent mieux gardés par le téléphone et s'écoutent sans connexion. Gratuit, sans pub : https://dozemusic.github.io/
+
+**TikTok**
+> « Mes téléchargements ne jouent plus dans ma région » 😩 → DOZE : pas de région bloquée, pas d'abonnement, tes sons restent sur ton tel 📲🔥 #nigeria #naija #cameroun #doze
