@@ -345,3 +345,4 @@ Demande de Charles (5 déc. 2026) : chercher chaque heure, jusqu'à trouver une 
 | 2026-12-28 22 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-28 23 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
 | 2026-12-29 00 h | MP3/MP4 publics ; connecteur officiel Suno MCP ; mise à l'abri | test HEAD ; web (notes de version Suno « Suno MCP (beta) », AI Musicpreneur, AlphaSignal) ; outils ; base | **Rien de nouveau** : 403 ; Suno MCP toujours en bêta sur accès anticipé (un article AlphaSignal dit « ouvert à tous », non confirmé par Suno) ; connecteur absent de cette session ; 0/60 à l'abri |
+| 2026-12-29 01 h | MP3/MP4 publics ; connecteur ; mise à l'abri | test HEAD ; outils ; base | **Rien de nouveau** : 403 ; connecteur absent ; 0/60 à l'abri |
