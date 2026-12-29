@@ -226,3 +226,13 @@ Règle : Charles publie lui-même, sur ses propres comptes ou sur les pages de D
 
 **TikTok**
 > « Mes téléchargements ne jouent plus dans ma région » 😩 → DOZE : pas de région bloquée, pas d'abonnement, tes sons restent sur ton tel 📲🔥 #nigeria #naija #cameroun #doze
+
+## 29 décembre 2026
+**WhatsApp**
+> Tu as entendu un son il y a 5 minutes et tu veux le réécouter ? Sur DOZE, ouvre la file : « Déjà écoutés », un appui et c'est reparti 🔁 Gratuit, sans pub : https://dozemusic.github.io/
+
+**Facebook**
+> Sur DOZE, tu télécharges le son que tu veux, pas tout l'album, et sans abonnement. Zéro pub, même au téléchargement. https://dozemusic.github.io/
+
+**TikTok**
+> « Trop de pub, trop de sons bloqués » 😤 → DOZE : 0 pub, téléchargement gratuit titre par titre 🎧🔥 #senegal #cameroun #civ #doze

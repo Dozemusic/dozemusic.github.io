@@ -118,3 +118,8 @@ Appliqué ce jour dans DOZE (6.19.14) : choix du niveau sous « Volume nivelé �
 Sources : Nielsen Norman Group, « Filters vs. Facets » et « Search: Visible and Simple » (un champ de filtre directement au-dessus de la liste, résultats au fil de la frappe) ; W3C WAI, « ARIA22: Using role=status to present status messages » ; Unicode UAX #15 (normalisation NFD pour ignorer les accents).
 Ce qu'on y lit : sur une longue liste personnelle, un filtre local et immédiat est plus rapide qu'une recherche globale ; il doit garder sa valeur quand la page se redessine et dire clairement « aucun résultat ».
 Appliqué ce jour dans DOZE (6.19.15) : un filtre dans « Coups de cœur » et un autre dans « Téléchargés » (à partir de 7 titres), chacun avec sa propre mémoire. Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.
+
+### 29 décembre 2026 — Historique de lecture et retour en arrière dans une file
+Sources : W3C Media Session API (actions « previoustrack » / « nexttrack ») ; Spotify Support, « Recently played » et file « Up next » ; Nielsen Norman Group, « Recognition rather than recall » (montrer ce qui vient d'être écouté plutôt que demander à l'auditeur de s'en souvenir).
+Ce qu'on y lit : le bouton « précédent » ne revient que d'un titre ; une courte liste visible des derniers titres de la session permet de retrouver un son entendu il y a quelques minutes sans fouiller l'historique complet.
+Appliqué ce jour dans DOZE (6.19.16) : section « Déjà écoutés » (5 titres) au-dessus de « À suivre » dans la file, la liste s'ouvrant sur « À suivre ». Pas une source « son » au sens strict : c'est la source technique de l'amélioration du jour.

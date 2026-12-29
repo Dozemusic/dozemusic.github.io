@@ -231,6 +231,10 @@ input[type=range] { accent-color: var(--gold); height: 4px; cursor: pointer; }
 .np-queue li:hover { background: rgba(255, 255, 255, .08); }
 .np-queue li.q-empty { display: block; cursor: default; color: var(--muted); }
 .np-queue li.q-empty:hover { background: none; }
+.np-queue li.q-head { display: block; cursor: default; padding: 8px 6px 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.np-queue li.q-head:hover { background: none; }
+.np-queue li.q-past { opacity: .62; }
+.np-queue li.q-past:hover, .np-queue li.q-past:focus-visible { opacity: 1; }
 .np-queue img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
 .np-queue span { display: grid; min-width: 0; font-size: 14px; }
 .np-queue span b, .np-queue span i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; }

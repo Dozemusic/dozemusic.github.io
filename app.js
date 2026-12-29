@@ -1,5 +1,5 @@
 /* DOZE 5.8.0 */
-  const VERSION = "6.19.15";
+  const VERSION = "6.19.16";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -15,6 +15,7 @@
   // 6.19.13 : image de playlist choisie par son propriétaire (gardée sur ce téléphone, 256 px).
   // 6.19.14 : niveau du Volume nivelé au choix (Calme −19, Normal −14, Fort −11 LUFS).
   // 6.19.15 : recherche dans les coups de cœur et dans les téléchargements (un filtre par liste).
+  // 6.19.16 : « Déjà écoutés » dans la file d'attente (les 5 titres précédents, touchables pour réécouter).
   let plCovers = store.get("plcovers", {});
   const plCoverImg = id => plCovers[id] ? `<img class="pl-cover" src="${plCovers[id]}" alt="">` : "";
   const favs = new Set(store.get("favs", []));
@@ -3587,10 +3588,16 @@
     const ol = $("np-queue");
     const upcoming = S.order.slice(S.pos + 1, S.pos + 31).map(i => ({ t: S.queue[i], k: i }));
     const mode = S.shuffle && S.queue.length > 2 ? `<li class="q-mode"><span>${S.pureShuffle ? "🎲 <b>Hasard pur</b> : mélange totalement au hasard" : "🔀 <b>Aléatoire DOZE</b> : artistes alternés, sons écoutés récemment à la fin"}</span><button type="button" data-shuffle-mode>${S.pureShuffle ? "Aléatoire DOZE" : "Hasard pur"}</button></li>` : "";
-    ol.innerHTML = mode + (upcoming.length ? upcoming.map(({ t }, j) => `<li data-q="${S.pos + 1 + j}">${imgTag(t)}<span><b>${esc(t.title)}</b><i>${esc(t.artist)}</i></span></li>`).join("")
+    // 6.19.16 : « Déjà écoutés » — les 5 titres précédents de la session, touchables pour revenir en arrière (Spotify GB)
+    const past = [];
+    for (let p = Math.max(0, S.pos - 5); p < S.pos; p++) { const t = S.queue[S.order[p]]; if (t) past.push({ t, p }); }
+    const pastHtml = past.length ? `<li class="q-head">Déjà écoutés</li>` + past.map(({ t, p }) => `<li class="q-past" data-q="${p}" title="Réécouter">${imgTag(t)}<span><b>${esc(t.title)}</b><i>${esc(t.artist)}</i></span></li>`).join("") + `<li class="q-head">À suivre</li>` : "";
+    ol.innerHTML = mode + pastHtml + (upcoming.length ? upcoming.map(({ t }, j) => `<li data-q="${S.pos + 1 + j}">${imgTag(t)}<span><b>${esc(t.title)}</b><i>${esc(t.artist)}</i></span></li>`).join("")
       : `<li class="q-empty">${S.repeat === "all" ? "La liste reprendra au début." : radioOn ? "📻 La Radio DOZE prendra le relais avec des titres proches." : "Rien après ce titre."}</li>`)
       // Lecture automatique toujours visible et réversible en un appui (YouTube Music a retiré ce bouton : 1re plainte au Nigeria)
       + `<li class="q-auto"><span><b>♾️ Lecture automatique</b><small>${S.repeat === "all" ? "Désactivée tant que « répéter la liste » est actif." : radioOn ? "À la fin de la liste, la Radio DOZE enchaîne des titres proches." : "À la fin de la liste, la musique s'arrête."}</small></span><input type="checkbox" class="switch" data-autoplay aria-label="Lecture automatique" ${radioOn ? "checked" : ""}></li>`;
+    // La liste s'ouvre sur « À suivre » ; les titres déjà écoutés restent au-dessus, en remontant.
+    if (past.length) { const nx = ol.querySelectorAll(".q-head")[1]; if (nx) ol.scrollTop = nx.offsetTop - ol.offsetTop; }
   }
   $("np-queue").addEventListener("change", e => { const c = e.target.closest("[data-autoplay]"); if (!c) return;
     radioOn = c.checked; store.set("radio", radioOn); renderQueue(); toast(radioOn ? "Lecture automatique : la Radio DOZE enchaînera à la fin de la liste" : "Lecture automatique coupée : la musique s'arrêtera à la fin de la liste"); });
